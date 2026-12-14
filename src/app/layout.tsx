@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import Script from 'next/script';
 import type { ReactNode } from 'react';
+import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 import './cinematic.css';
 import './levels.css';
@@ -88,11 +89,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </Script>
           </>
         )}
+        {/* Vercel Web Analytics (cookie-free page views) */}
+        <Analytics />
         {onVercel && (
           <>
-            {/* Vercel Web Analytics + Speed Insights (cookie-free; enable both in the Vercel project) */}
-            <script dangerouslySetInnerHTML={{ __html: 'window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments)};' }} />
-            <script defer src="/_vercel/insights/script.js" />
+            {/* Vercel Speed Insights (Core Web Vitals; enable it in the Vercel project) */}
+            <script dangerouslySetInnerHTML={{ __html: 'window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments)};' }} />
             <script defer src="/_vercel/speed-insights/script.js" />
           </>
         )}
