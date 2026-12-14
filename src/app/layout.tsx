@@ -27,6 +27,9 @@ const mono = localFont({
 
 const description = 'Sahil Pandey — software engineer. Platform & reliability at eBay, financial systems at CME Group, silicon validation at Intel. An interactive, cinematic portfolio.';
 
+// Vercel sets VERCEL=1 during its builds; the analytics endpoints only exist there.
+const onVercel = process.env.VERCEL === '1';
+
 // Set NEXT_PUBLIC_SITE_URL to the deployed address so share previews resolve to absolute URLs.
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
 
@@ -65,7 +68,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: introGate }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {onVercel && (
+          <>
+            {/* Vercel Web Analytics + Speed Insights (cookie-free; enable both in the Vercel project) */}
+            <script dangerouslySetInnerHTML={{ __html: 'window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments)};' }} />
+            <script defer src="/_vercel/insights/script.js" />
+            <script defer src="/_vercel/speed-insights/script.js" />
+          </>
+        )}
+      </body>
     </html>
   );
 }
