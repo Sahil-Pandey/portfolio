@@ -7,9 +7,11 @@ export const blazeServices = [
 ] as const;
 
 export const blazeLines = {
-  ready: '“Water’s ready. Aim at the hot racks.”',
+  ready: '“Racks are burning. Grab the hose.”',
+  armed: '“Tap a burning rack — I’ll hit it.”',
+  armedMouse: '“Aim with the mouse and hold to spray — or click a rack.”',
   mid: '“Good pressure. Sweep the racks.”',
   last: '“One more. Hold it.”',
   win: '“Eight quiet seconds. I’ll take it.”',
-  demo: '“Watch the racks. I’ve got this one.”',
+  demo: '“No time to wait — I’ve got this one.”',
 } as const;

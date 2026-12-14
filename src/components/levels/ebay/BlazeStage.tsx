@@ -21,7 +21,7 @@ export function BlazeStage() {
         <canvas className="bz-plate" data-blaze-plate="" aria-hidden="true" />
         <canvas className="bz-fire" data-blaze-fire="" aria-hidden="true" />
 
-        <div className="bz-hotspots" role="group" aria-label="Burning services. Focus a rack and hold Enter or Space to spray it.">
+        <div className="bz-hotspots" role="group" aria-label="Burning services. Tap or press Enter on a rack to spray it.">
           {blazeServices.map((service, index) => (
             <button key={service.id} type="button" className="bz-hotspot" data-hotspot={index} data-state="burning"
               aria-label={'Spray ' + service.id}>
@@ -51,7 +51,20 @@ export function BlazeStage() {
           <ol className="bz-log" data-blaze-log="" aria-label="Incident timeline" />
         </div>
 
-        <p className="bz-hint mono">Hold to spray · Tab to a rack, hold Enter · F sprays at the cursor</p>
+        <p className="bz-hint mono" data-blaze-hint="">Tap a burning rack to spray it</p>
+
+        {/* Guided flow: fire → grab the hose → racks go green → continue. Swiping always scrolls. */}
+        <div className="bz-cta" data-blaze-cta="">
+          <p className="bz-cta-kicker mono"><i aria-hidden="true" /> Sev-1 · services on fire</p>
+          <button type="button" className="bz-start" data-blaze-start="">
+            <span className="bz-start-icon" aria-hidden="true" />
+            Grab the hose
+          </button>
+        </div>
+        <button type="button" className="bz-continue mono" data-blaze-continue="" hidden>
+          All services green · Continue <span aria-hidden="true">↓</span>
+        </button>
+        <p className="bz-scrollcue mono" aria-hidden="true"><span>Scroll</span><i /></p>
 
         <div className="bz-stamp" data-blaze-stamp="" hidden>
           <strong>Incident resolved</strong>

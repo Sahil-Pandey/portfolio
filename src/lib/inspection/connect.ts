@@ -5,6 +5,7 @@ import type { InspectionScene, Rect } from './scene';
 import { diveStops } from './stages';
 import { fontStack } from '../fonts';
 import { afterIntro } from '../afterIntro';
+import { afterTrack, glideTo } from '../glide';
 
 const DIVE_END = 0.33;      // share of the track used by the dive
 const BLEND = 0.08;         // share of the bench used to shrink the macro view into place
@@ -82,6 +83,22 @@ export function connectInspection(root: HTMLElement, store: GameStore) {
     const top = track.getBoundingClientRect().top + scrollY - headerHeight();
     window.scrollTo({ top: top + range * p + 2, behavior: 'instant' });
   }
+
+  // ---------- guide: progress bar + skip / continue (runs on scroll, independent of WebGL) ----------
+  const progressBar = track.querySelector<HTMLElement>('[data-inspect-progress]');
+  const skipButton = track.querySelector<HTMLButtonElement>('[data-inspect-skip]');
+  const skipLabel = track.querySelector<HTMLElement>('[data-inspect-skip-label]');
+  let guideRaf = 0;
+  function updateGuide() {
+    guideRaf = 0;
+    const p = progress();
+    progressBar?.style.setProperty('--p', p.toFixed(4));
+    const done = p > 0.9;
+    skipButton?.toggleAttribute('data-done', done);
+    if (skipLabel) skipLabel.textContent = done ? 'Continue' : 'Skip ahead';
+  }
+  window.addEventListener('scroll', () => { if (!guideRaf) guideRaf = requestAnimationFrame(updateGuide); }, { ...on, passive: true });
+  skipButton?.addEventListener('click', () => glideTo(afterTrack(track, headerHeight())), on);
 
   function rectOf(element: Element): Rect {
     const s = stage.getBoundingClientRect();
@@ -383,8 +400,10 @@ export function connectInspection(root: HTMLElement, store: GameStore) {
   compactQuery.addEventListener('change', layout, on);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); }, on);
   applyMode();
+  updateGuide();
 
   return () => {
+    cancelAnimationFrame(guideRaf);
     scope.abort();
     observer.disconnect();
     nearObserver.disconnect();

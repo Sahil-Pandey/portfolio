@@ -5,6 +5,7 @@ import { addFloorFuel, addFuelBlob } from './fuel';
 import { RackHall } from './racks';
 import { blazeLines, blazeServices } from './services';
 import { afterIntro } from '../afterIntro';
+import { afterTrack, glideTo } from '../glide';
 
 type Phase = 'waiting' | 'armed' | 'demo' | 'play' | 'resolving' | 'resolved';
 
@@ -17,7 +18,7 @@ const ARM_MAX = 34 * Math.PI / 180;
 const DRAIN = 42;          // health per second at the centre of the spray
 const DEMO_DRAIN = 110;
 const REGROW = 5;          // health per second, after 2 s untouched
-const DEMO_DELAY = 4000;   // ms before the firefighter plays it himself
+const DEMO_DELAY = 14000;  // ms of idling before the firefighter plays it himself
 
 function clock(seconds: number) {
   const whole = Math.max(0, Math.floor(seconds));
@@ -44,6 +45,10 @@ export function connectBlaze(root: HTMLElement, store: GameStore) {
   const stamp = track.querySelector<HTMLElement>('[data-blaze-stamp]')!;
   const mttr = track.querySelector<HTMLElement>('[data-blaze-mttr]')!;
   const instrument = section.querySelector<HTMLElement>('[data-instrument]');
+  const startButton = track.querySelector<HTMLButtonElement>('[data-blaze-start]');
+  const continueButton = track.querySelector<HTMLButtonElement>('[data-blaze-continue]');
+  const hint = track.querySelector<HTMLElement>('[data-blaze-hint]');
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   const header = root.querySelector<HTMLElement>('.site-header');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const compactQuery = matchMedia('(max-width: 767px)');
@@ -69,6 +74,7 @@ export function connectBlaze(root: HTMLElement, store: GameStore) {
   let pointer: { x: number; y: number } | null = null;
   let pointerDown = false;
   let keySpray: number | null = null;
+  let tapTarget: number | null = null; // rack being hosed after a tap/click, until it's out
   let fKey = false;
   let wasSpraying = false;
   let visible = false;
@@ -191,6 +197,8 @@ export function connectBlaze(root: HTMLElement, store: GameStore) {
     say(blazeLines.win);
     store.getState().visit('firefighter');
     stopHiss();
+    tapTarget = null;
+    if (continueButton) continueButton.hidden = false;
   }
 
   // ---------- input ----------
@@ -204,16 +212,18 @@ export function connectBlaze(root: HTMLElement, store: GameStore) {
       if (!startedAt) startedAt = performance.now() / 1000;
       phase = 'play';
       stage.dataset.phase = 'play';
-      if (restored === 0) say(blazeLines.ready);
+      if (restored === 0) say(finePointer.matches ? blazeLines.armedMouse : blazeLines.armed);
+      if (hint) hint.textContent = finePointer.matches ? 'Hold to spray · or click a rack · Tab + Enter works too' : 'Tap a burning rack to spray it · swipe to scroll';
     }
   }
 
   stage.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse') return; // touch: swipes scroll the page, taps go to the racks
     pointer = localPoint(event);
-    if (event.pointerType === 'mouse') takeControl();
   }, on);
   stage.addEventListener('pointerdown', event => {
-    if ((event.target as HTMLElement).closest('a, .bz-caption')) return;
+    if (event.pointerType !== 'mouse') return;
+    if ((event.target as HTMLElement).closest('a, button, .bz-caption')) return;
     if (phase === 'resolved' || staticMode) return;
     pointer = localPoint(event);
     pointerDown = true;
@@ -237,8 +247,20 @@ export function connectBlaze(root: HTMLElement, store: GameStore) {
     }, on);
     el.addEventListener('keyup', event => { if (event.key === 'Enter' || event.key === ' ') keySpray = null; }, on);
     el.addEventListener('blur', () => { if (keySpray === i) keySpray = null; }, on);
-    el.addEventListener('click', event => event.preventDefault(), on);
+    el.addEventListener('click', event => {
+      event.preventDefault();
+      if (phase === 'resolved' || staticMode || health[i] <= 0) return;
+      takeControl();
+      tapTarget = i; // the firefighter keeps the water on this rack until it's out
+    }, on);
   });
+  startButton?.addEventListener('click', () => {
+    if (phase === 'resolved' || staticMode) return;
+    takeControl();
+    setPose('ready');
+  }, on);
+  continueButton?.addEventListener('click', () => glideTo(afterTrack(track, header?.offsetHeight ?? 0)), on);
+
   document.addEventListener('keydown', event => {
     if (event.key.toLowerCase() !== 'f' || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
     if (!visible || staticMode || phase === 'resolved') return;
@@ -385,7 +407,12 @@ export function connectBlaze(root: HTMLElement, store: GameStore) {
         rate = phase === 'resolving' ? 320 : DEMO_DRAIN;
       }
     } else if (phase === 'play') {
-      if (keySpray !== null && health[keySpray] > 0) {
+      if (tapTarget !== null && health[tapTarget] <= 0) tapTarget = null;
+      if (tapTarget !== null && !pointerDown) {
+        target = hotspotPoint(tapTarget);
+        spraying = true;
+        rate = DRAIN * 1.6; // a deliberate tap should feel decisive
+      } else if (keySpray !== null && health[keySpray] > 0) {
         target = hotspotPoint(keySpray);
         spraying = true;
       } else if (pointerDown || fKey) {
@@ -538,6 +565,8 @@ export function connectBlaze(root: HTMLElement, store: GameStore) {
     if (phase === 'resolved' && mttr.textContent === '—') {
       phase = 'waiting'; stamp.hidden = true; reset(); restoredLabel.textContent = '0/' + count; log.replaceChildren();
       startedAt = 0; sweep = 0; demoIndex = 0; stage.dataset.phase = 'waiting'; setPose('idle');
+      tapTarget = null;
+      if (continueButton) continueButton.hidden = true;
     }
     layout();
     start();

@@ -83,6 +83,23 @@ export function InspectionDive() {
           <small className="ib-honesty mono">Simulated die and test patterns · no proprietary footage</small>
         </div>
         <canvas className="ib-overlay" data-inspect-overlay="" aria-hidden="true" />
+
+        {/* Where you are in the dive, and a way out at any point. */}
+        <div className="ib-guide">
+          <div className="ib-progress" aria-hidden="true">
+            <i data-inspect-progress="" />
+            <ol className="mono">
+              <li style={{ left: '0%' }}>Wafer</li>
+              <li style={{ left: '17%' }}>Die</li>
+              <li style={{ left: '36%' }}>Bench</li>
+              <li style={{ left: '84%' }}>Validate</li>
+            </ol>
+          </div>
+          <button type="button" className="ib-skip mono" data-inspect-skip="">
+            <span data-inspect-skip-label="">Skip ahead</span> <span aria-hidden="true">↓</span>
+          </button>
+        </div>
+        <p className="ib-cue mono" aria-hidden="true"><span>Scroll to dive in</span><i /></p>
       </div>
     </div>
   );

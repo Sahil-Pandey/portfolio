@@ -84,7 +84,49 @@ export function connectSoundtrack(root, store) {
   }
 
   function mark() {
-    html.dataset.audio = !enabled() ? 'off' : source && ctx?.state === 'running' ? 'playing' : 'locked';
+    const previous = html.dataset.audio;
+    const state = !enabled() ? 'off' : source && ctx?.state === 'running' ? 'playing' : 'locked';
+    html.dataset.audio = state;
+    if (state === 'playing' && previous !== 'playing' && !booting()) toast('on');
+    if (state === 'off' && previous === 'playing') toast('off');
+  }
+
+  /* ---------- sound toast: says the score is on, and how to switch it off ---------- */
+  let toastEl;
+  let toastTimer;
+  let onceOn = false;
+  function toast(kind) {
+    if (store.getState().recruiter) return;
+    if (kind === 'on') { if (onceOn) return; onceOn = true; }
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'sound-toast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.innerHTML = '<span class="sound-toast-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p></p><button type="button"></button>';
+      toastEl.querySelector('button').addEventListener('click', () => {
+        const kindNow = toastEl.dataset.kind;
+        if (kindNow === 'on') store.getState().setSound(false);
+        else if (kindNow === 'locked') store.getState().setSound(false);
+        else if (kindNow === 'off') store.getState().setSound(true);
+        hide();
+      }, { signal });
+      (root.querySelector('.experience') ?? document.body).append(toastEl);
+    }
+    const copy = {
+      on: [matchMedia('(max-width: 767px)').matches ? 'Soundtrack on · mute anytime, top right' : 'Soundtrack on. Mute anytime with Sound, top right', 'Mute'],
+      locked: ['Tap anywhere to play the soundtrack', 'No sound'],
+      off: ['Sound off', 'Undo'],
+    }[kind];
+    toastEl.dataset.kind = kind;
+    toastEl.querySelector('p').textContent = copy[0];
+    toastEl.querySelector('button').textContent = copy[1];
+    toastEl.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hide, kind === 'locked' ? 9000 : kind === 'off' ? 3500 : 6500);
+  }
+  function hide() {
+    clearTimeout(toastTimer);
+    toastEl?.classList.remove('is-visible');
   }
 
   function apply() {
@@ -129,7 +171,16 @@ export function connectSoundtrack(root, store) {
     entering = true;
     apply();
   }, { signal });
-  root.addEventListener('bootready', () => { entering = false; apply(); }, { signal });
+  root.addEventListener('bootready', () => {
+    entering = false;
+    apply();
+    // Entered without a click (Escape, or a deep link): offer the tap that browsers require.
+    setTimeout(() => {
+      if (signal.aborted || !enabled()) return;
+      if (html.dataset.audio === 'playing') toast('on');
+      else if (html.dataset.audio === 'locked') toast('locked');
+    }, 900);
+  }, { signal });
 
   const unsubscribe = store.subscribe((state, previous) => {
     if (state.sound !== previous.sound || state.recruiter !== previous.recruiter) apply();
@@ -151,6 +202,8 @@ export function connectSoundtrack(root, store) {
     unsubscribe();
     clearTimeout(warm);
     clearTimeout(suspendTimer);
+    clearTimeout(toastTimer);
+    toastEl?.remove();
     try { source?.stop(); } catch { /* already stopped */ }
     source = undefined;
   };

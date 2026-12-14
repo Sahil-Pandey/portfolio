@@ -18,11 +18,11 @@
   overflow: hidden;
   isolation: isolate;
   background: #07090a;
-  touch-action: none;
+  touch-action: pan-y; /* vertical swipes always scroll the page; taps go to the racks */
   user-select: none;
   -webkit-user-select: none;
-  cursor: crosshair;
 }
+@media (hover: hover) and (pointer: fine) { .bz-stage[data-phase="play"] { cursor: crosshair; } }
 .bz-stage > canvas {
   position: absolute;
   inset: 0;
@@ -295,4 +295,93 @@
   .bz-tag [data-latency] { display: none; }
   .bz-hint { font-size: .52rem; bottom: 34px; white-space: normal; width: calc(100% - 24px); text-align: center; line-height: 1.5; }
   .bz-after { max-width: none; }
+}
+
+
+/* ---------- Guided flow ---------- */
+/* The old always-on instruction line only shows while playing. */
+.bz-stage:not([data-phase="play"]) .bz-hint { opacity: 0; }
+.bz-hint { transition: opacity .3s; }
+
+.bz-cta {
+  position: absolute; z-index: 6; left: 0; right: 0; margin-inline: auto; width: max-content; max-width: 92%;
+  bottom: clamp(70px, 13vh, 130px);
+  display: grid; justify-items: center; gap: 12px;
+  transition: opacity .35s, translate .35s;
+}
+.bz-stage:is([data-phase="play"], [data-phase="resolving"], [data-phase="resolved"]) .bz-cta { opacity: 0; translate: 0 14px; pointer-events: none; }
+.bz-cta-kicker {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  padding: 6px 12px; border-radius: 99px; background: #1a0602d9; border: 1px solid #ff5a2a66;
+  color: #ffb08a; font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap;
+}
+.bz-cta-kicker i { width: 7px; height: 7px; border-radius: 50%; background: #ff4a1c; box-shadow: 0 0 10px #ff4a1c; animation: bz-blink 1s steps(2) infinite; }
+@keyframes bz-blink { 50% { opacity: .25; } }
+.bz-start {
+  position: relative; display: inline-flex; align-items: center; gap: 12px;
+  padding: 16px 30px 15px; border: 1px solid #ffd0a199; color: #fff4e8; cursor: pointer;
+  background: linear-gradient(180deg, #ff6a2a, #c23a10);
+  font: 700 clamp(.95rem, 1.4vw, 1.1rem)/1 var(--display); letter-spacing: .04em; white-space: nowrap;
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  box-shadow: 0 10px 40px #ff4a1c55;
+  transition: transform .15s, filter .2s;
+}
+.bz-start:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.bz-start:active { transform: translateY(1px) scale(.98); }
+.bz-start:focus-visible { outline: 2px solid #ffe3a8; outline-offset: 4px; }
+.bz-start::after {
+  content: ""; position: absolute; inset: -6px; border: 1px solid #ff8a4a; clip-path: inherit;
+  animation: bz-ring 1.6s ease-out infinite; pointer-events: none;
+}
+@keyframes bz-ring { from { opacity: .9; transform: scale(.97); } to { opacity: 0; transform: scale(1.12, 1.5); } }
+.bz-start-icon {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #e8f6ff 0 28%, transparent 30%), conic-gradient(#9fd8ff, #3aa0ff, #9fd8ff);
+  box-shadow: 0 0 12px #7cc6ff;
+}
+
+/* While playing, burning racks invite a tap. */
+.bz-stage[data-phase="play"] .bz-hotspot[data-state="burning"]::after {
+  content: ""; position: absolute; inset: 8% 10%; border: 2px solid #ffb27a; border-radius: 6px;
+  animation: bz-tap 1.3s ease-out infinite; pointer-events: none;
+}
+@keyframes bz-tap { from { opacity: .85; transform: scale(.94); } to { opacity: 0; transform: scale(1.08); } }
+.bz-hotspot[data-state="restored"] .bz-tag { border-color: #3dff8f99; box-shadow: 0 0 18px #3dff8f40; }
+
+.bz-continue {
+  position: absolute; z-index: 7; left: 0; right: 0; margin-inline: auto; width: max-content; max-width: 92%; white-space: nowrap;
+  bottom: clamp(56px, 9vh, 96px);
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 22px; border: 1px solid #3dff8f99; border-radius: 99px; cursor: pointer;
+  background: #04140bd9; color: #c9ffe0; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase;
+  box-shadow: 0 0 30px #3dff8f33;
+  animation: bz-rise .5s .6s ease-out both;
+}
+.bz-continue span { display: inline-block; animation: bz-nudge 1.2s ease-in-out infinite; }
+.bz-continue:hover { background: #072415; }
+@keyframes bz-rise { from { opacity: 0; translate: 0 12px; } }
+@keyframes bz-nudge { 50% { transform: translateY(3px); } }
+
+/* Always-visible scroll cue: the page continues below. */
+.bz-scrollcue {
+  position: absolute; z-index: 5; left: 0; right: 0; margin: 0 auto; width: max-content; bottom: 30px;
+  display: grid; justify-items: center; gap: 4px; pointer-events: none;
+  color: #ffffffa6; font-size: .55rem; letter-spacing: .3em; text-transform: uppercase;
+}
+.bz-scrollcue i { width: 1px; height: 22px; background: linear-gradient(#fff0, #fff); animation: bz-cue 1.6s ease-in-out infinite; transform-origin: top; }
+@keyframes bz-cue { 0% { transform: scaleY(0); opacity: 0; } 40% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1) translateY(10px); opacity: 0; } }
+.bz-stage[data-phase="resolved"] .bz-scrollcue { opacity: 0; }
+
+.bz-track[data-static] :is(.bz-cta, .bz-continue, .bz-scrollcue) { display: none; }
+
+@media (max-width: 767px) {
+  .bz-cta { bottom: 20%; }
+  .bz-start { padding: 15px 26px 14px; }
+  .bz-hint { bottom: 76px; }
+  .bz-scrollcue { bottom: 34px; }
+  .bz-continue { bottom: 84px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bz-start::after, .bz-cta-kicker i, .bz-scrollcue i, .bz-continue span,
+  .bz-stage[data-phase="play"] .bz-hotspot[data-state="burning"]::after { animation: none; }
 }

@@ -9,6 +9,7 @@ function startCinema(root) {
   const settings = gsap.matchMedia();
   settings.add('(prefers-reduced-motion: no-preference)', () => {
     const lenis = new Lenis({ anchors: true });
+    window.__otlLenis = lenis; // lets in-page buttons glide-scroll through the same engine
     const updateScroll = () => ScrollTrigger.update();
     const tickScroll = time => lenis.raf(time * 1000);
     lenis.on('scroll', updateScroll);
@@ -120,6 +121,7 @@ function startCinema(root) {
 
     return () => {
       gsap.ticker.remove(tickScroll);
+      if (window.__otlLenis === lenis) window.__otlLenis = undefined;
       lenis.destroy();
       effects.abort();
       entrance.cancel();
