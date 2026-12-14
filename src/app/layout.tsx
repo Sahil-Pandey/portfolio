@@ -1,0 +1,71 @@
+import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
+import type { ReactNode } from 'react';
+import './globals.css';
+import './cinematic.css';
+import './levels.css';
+import './firefight.css';
+import './market.css';
+import './silicon.css';
+import './loadout.css';
+import './blaze.css';
+import './inspection.css';
+
+// Fonts ship with the repo (latin subsets, OFL): no network at build or run time, preloaded, no layout shift.
+const display = localFont({ src: './fonts/space-grotesk-latin.woff2', weight: '300 700', variable: '--font-display', display: 'swap', adjustFontFallback: 'Arial' });
+const serif = localFont({ src: './fonts/instrument-serif-italic-latin.woff2', weight: '400', style: 'italic', variable: '--font-serif', display: 'swap', adjustFontFallback: 'Times New Roman' });
+const mono = localFont({
+  src: [
+    { path: './fonts/ibm-plex-mono-400-latin.woff2', weight: '400' },
+    { path: './fonts/ibm-plex-mono-500-latin.woff2', weight: '500' },
+    { path: './fonts/ibm-plex-mono-600-latin.woff2', weight: '600' },
+  ],
+  variable: '--font-mono',
+  display: 'swap',
+  adjustFontFallback: false,
+});
+
+const description = 'Sahil Pandey — software engineer. Platform & reliability at eBay, financial systems at CME Group, silicon validation at Intel. An interactive, cinematic portfolio.';
+
+// Set NEXT_PUBLIC_SITE_URL to the deployed address so share previews resolve to absolute URLs.
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: 'Sahil Pandey — On the Line',
+  description,
+  applicationName: 'On the Line',
+  authors: [{ name: 'Sahil Pandey' }],
+  keywords: ['Sahil Pandey', 'software engineer', 'eBay', 'CME Group', 'Intel', 'reliability', 'portfolio'],
+  openGraph: {
+    type: 'website',
+    title: 'Sahil Pandey — On the Line',
+    description,
+    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Sahil Pandey — On the Line' }],
+  },
+  twitter: { card: 'summary_large_image', title: 'Sahil Pandey — On the Line', description, images: ['/og.jpg'] },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#0b0a09',
+  colorScheme: 'dark',
+};
+
+// Runs before first paint: decides whether the intro plays, so the page never flashes behind it.
+const introGate = `(function(){var d=document.documentElement;try{var s=JSON.parse(localStorage.getItem('otl-game-v1')||'null'),h=location.hash,c=navigator.connection;
+if((s&&s.recruiter)||matchMedia('(prefers-reduced-motion: reduce)').matches||(h&&h!=='#opening')||(c&&c.saveData)){d.setAttribute('data-intro-skip','');return}
+d.setAttribute('data-booting','');setTimeout(function(){if(!window.__otlIntro)d.removeAttribute('data-booting')},12000)}catch(e){}})();`;
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className={`${display.variable} ${serif.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: introGate }} />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}

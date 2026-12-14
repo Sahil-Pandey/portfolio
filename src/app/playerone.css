@@ -1,0 +1,266 @@
+/* Player One — the VIT persona and the live cabinet boss fight. */
+
+:root { --player-art: url("/media/sprite-player.webp"); }
+
+/* VIT title card uses the Player One art like the other levels use theirs. */
+.level-intro--projects .level-card-art { background: #0b0812 var(--level-art, none) 62% 50% / cover no-repeat; }
+.level-intro--projects .level-card-art::after { opacity: .18; }
+
+.p1 { --p1: #b07cff; position: relative; z-index: 2; margin: 0 0 clamp(36px, 5vw, 70px); }
+.p1-stage {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 1360 / 768;
+  background: #06030b;
+  border: 1px solid #b07cff55;
+  box-shadow: 0 0 0 1px #000, 12px 12px 0 #000, 0 40px 120px -40px #9b5cff99;
+  outline: none;
+}
+.p1-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  aspect-ratio: 1360 / 768;
+  transform-origin: 0 0;
+  transition: transform 1.15s cubic-bezier(.75, 0, .2, 1);
+  will-change: transform;
+}
+.p1-art { display: block; width: 100%; height: 100%; user-select: none; }
+.p1-screen {
+  position: absolute;
+  image-rendering: pixelated;
+  border-radius: 7% / 11%;
+  box-shadow: 0 0 6px 1px #9b5cff88;
+  opacity: .97;
+}
+
+/* CRT shading that fades in once you are inside the screen. */
+.p1-crt {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at center, transparent 55%, #000000d0 100%),
+    repeating-linear-gradient(0deg, #00000040 0 1px, transparent 1px 3px);
+  transition: opacity .8s .5s;
+}
+.p1:not([data-state="idle"]) .p1-crt { opacity: 1; }
+.p1-stage.is-hit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 4px #ff4d8a, inset 0 0 120px #ff4d8a88;
+  animation: p1-flash .4s ease-out forwards;
+}
+@keyframes p1-flash { to { opacity: 0; } }
+
+/* HUD */
+.p1-hud--top {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px clamp(12px, 2vw, 24px);
+  color: #e6d4ff;
+  background: linear-gradient(180deg, #06030bd9, transparent);
+  pointer-events: none;
+}
+.p1-badge { padding: 4px 9px; color: #12071f; background: var(--p1); box-shadow: 3px 3px 0 #000; font-family: 'Pixelify Sans', var(--mono); font-size: .8rem; letter-spacing: .06em; }
+.p1-time { margin-left: auto; opacity: 0; transition: opacity .4s; }
+.p1-time b { color: #d4ff3a; }
+.p1:not([data-state="idle"]) .p1-time { opacity: 1; }
+
+.p1-intro {
+  position: absolute;
+  z-index: 4;
+  left: clamp(14px, 3vw, 44px);
+  bottom: clamp(70px, 9vw, 120px);
+  width: min(40%, 470px);
+  padding: clamp(14px, 1.6vw, 22px);
+  background: #08040ee6;
+  border: 1px solid #b07cff55;
+  box-shadow: 6px 6px 0 #000;
+  transition: opacity .4s, translate .5s cubic-bezier(.7, 0, .2, 1);
+}
+.p1-intro > p.mono { margin: 0 0 8px; color: var(--p1); }
+.p1-intro h3 { margin: 0 0 10px; font: 600 clamp(1.5rem, 2.8vw, 2.7rem)/.95 var(--display); letter-spacing: -.05em; color: #f5edff; }
+.p1-intro h3 em { font: italic 400 1.08em/1 var(--serif); color: #d4ff3a; }
+.p1-intro-copy { margin: 0; font-size: clamp(.8rem, .95vw, .92rem); line-height: 1.5; color: #cfc4e4; }
+.p1:not([data-state="idle"]) .p1-intro { opacity: 0; translate: -30px 0; pointer-events: none; }
+
+.p1-controls {
+  position: absolute;
+  z-index: 5;
+  left: clamp(14px, 3vw, 44px);
+  bottom: clamp(14px, 2vw, 26px);
+  right: clamp(14px, 3vw, 44px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  pointer-events: none;
+}
+.p1-controls > * { pointer-events: auto; }
+
+/* The start button: a glowing arcade push-button. */
+.p1-start {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 22px 12px 12px;
+  color: #12071f;
+  font: 700 clamp(.95rem, 1.4vw, 1.25rem)/1 'Pixelify Sans', var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #f2ffb8, #d4ff3a 55%, #a7cf16);
+  border: 2px solid #000;
+  border-radius: 999px;
+  box-shadow: 0 6px 0 #000, 0 0 0 4px #12071f, 0 0 0 6px #d4ff3a66, 0 0 40px -4px #d4ff3a;
+  animation: p1-breathe 1.8s ease-in-out infinite;
+  transition: translate .12s, box-shadow .12s;
+}
+.p1-start i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-style: normal;
+  font-size: .9rem;
+  color: #d4ff3a;
+  background: radial-gradient(circle at 35% 30%, #6a3fb0, #12071f 70%);
+  border: 2px solid #000;
+  border-radius: 50%;
+}
+.p1-start small { margin-left: 6px; font: 500 .56rem/1 var(--mono); letter-spacing: .08em; color: #12071fb0; }
+.p1-start:hover { box-shadow: 0 6px 0 #000, 0 0 0 4px #12071f, 0 0 0 8px #d4ff3a99, 0 0 60px 0 #d4ff3a; }
+.p1-start:active { translate: 0 5px; box-shadow: 0 1px 0 #000, 0 0 0 4px #12071f, 0 0 0 6px #d4ff3a66, 0 0 30px -4px #d4ff3a; }
+.p1-start:focus-visible { outline: 3px dashed #d4ff3a; outline-offset: 6px; }
+@keyframes p1-breathe { 50% { box-shadow: 0 6px 0 #000, 0 0 0 4px #12071f, 0 0 0 9px #d4ff3a33, 0 0 60px 4px #d4ff3a99; } }
+
+.p1-exit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 8px 12px;
+  color: #e6d4ff;
+  background: #12071fd9;
+  border: 1px solid #b07cff88;
+  box-shadow: 3px 3px 0 #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s;
+}
+.p1-exit:hover { background: var(--p1); color: #12071f; }
+.p1:not([data-state="idle"]) .p1-exit { opacity: 1; pointer-events: auto; }
+.p1-keys { margin: 0 auto; padding: 6px 10px; color: #cfc4e4; background: #0008; font-size: .6rem; opacity: 0; transition: opacity .3s; }
+.p1[data-state="playing"] .p1-keys { opacity: 1; }
+.p1:not([data-state="idle"]) .p1-start { position: absolute; left: 50%; bottom: 40%; translate: -50% 0; }
+
+/* Banner and toasts */
+.p1-banner {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 44%;
+  margin: 0;
+  translate: -50% -50%;
+  padding: 10px 24px;
+  font: 700 clamp(1.6rem, 4.6vw, 4rem)/1 'Pixelify Sans', var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #d4ff3a;
+  text-shadow: 3px 3px 0 #000, 0 0 30px #d4ff3a99;
+  pointer-events: none;
+}
+.p1-banner[hidden] { display: none; }
+.p1-banner.is-in { animation: p1-slam .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.p1-banner[data-kind="lose"] { color: #ff4d8a; text-shadow: 3px 3px 0 #000, 0 0 30px #ff4d8a99; }
+.p1-banner[data-kind="phase"] { color: #ffb78e; }
+.p1-banner[data-kind="win"] { color: #d4ff3a; }
+.p1-banner[data-kind="win"]::after {
+  content: 'B.Tech unlocked · Player One joins the collection';
+  display: block;
+  margin-top: 12px;
+  font: 500 clamp(.6rem, 1vw, .8rem)/1.2 var(--mono);
+  letter-spacing: .1em;
+  color: #f5edff;
+  text-shadow: none;
+}
+@keyframes p1-slam { 0% { scale: 2.6; opacity: 0; } 100% { scale: 1; opacity: 1; } }
+
+.p1-toast {
+  --toast: #d4ff3a;
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 54px;
+  margin: 0;
+  translate: -50% 0;
+  padding: 7px 14px;
+  color: #12071f;
+  background: var(--toast);
+  border: 2px solid #000;
+  box-shadow: 4px 4px 0 #000;
+  white-space: nowrap;
+}
+.p1-toast[hidden] { display: none; }
+.p1-toast.is-in { animation: p1-drop .35s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes p1-drop { from { translate: -50% -16px; opacity: 0; } to { translate: -50% 0; opacity: 1; } }
+
+/* Static: reduced motion and Recruiter Mode */
+.p1-static { display: none; margin: 10px 0 0; color: #b9a8d6; }
+.p1[data-static] .p1-static { display: block; }
+.p1[data-static] .p1-controls, .p1[data-static] .p1-screen { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .p1-world { transition: none; }
+  .p1-start { animation: none; }
+}
+
+/* Collection: the fourth figure, and side padding so the cards never touch the screen edge */
+.figure-collection { max-width: 1840px; margin-inline: auto; padding-inline: var(--pad); }
+[data-pack="player"], .team-player { --toy-art: var(--player-art); }
+.toy-shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.team-art { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* Phones: intro under the art; playing goes full screen. */
+@media (max-width: 767px) {
+  .p1-stage { overflow: visible; aspect-ratio: auto; }
+  .p1-stage .p1-world { position: relative; }
+  .p1-intro { position: relative; left: auto; bottom: auto; width: auto; margin: 0; border-top: 0; box-shadow: none; }
+  .p1-controls { position: relative; left: auto; right: auto; bottom: auto; padding: 12px; }
+  .p1-hud--top { padding: 8px; font-size: .55rem; }
+  .p1:not([data-state="idle"]) { z-index: 90; }
+  .p1:not([data-state="idle"]) .p1-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    overflow: hidden;
+    border: 0;
+    background: #000;
+  }
+  .p1:not([data-state="idle"]) .p1-controls { position: absolute; inset: auto 10px 16px 10px; }
+  .p1-keys { display: none; }
+  .p1-toast { top: 46px; font-size: .6rem; }
+  .toy-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .team-art { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Showreel: shot 04 (VIT) uses the Player One artwork, matching the rendered reel. */
+.experience { --projects: url("/media/vit.webp"); }
+.experience .layer-4 .reel-plate {
+  background: #120a1c var(--projects) 58% center / cover;
+  perspective: none;
+  transform: none;
+}

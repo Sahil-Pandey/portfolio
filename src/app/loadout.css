@@ -1,0 +1,268 @@
+/* Loadout — a game inventory of skill cards on its own opaque, animated backdrop
+   (the 3D arcade world no longer shows through). */
+
+.loadout {
+  --accent: #dda9ff;
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  max-width: 1840px;
+  margin: 0 auto clamp(70px, 10vw, 160px);
+  padding: clamp(30px, 5vw, 70px) var(--pad) clamp(40px, 6vw, 90px);
+}
+
+.loadout-backdrop {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+  overflow: hidden;
+  contain: strict;
+  /* Static aurora in the chapter inks: soft radial gradients need no blur filter. */
+  background:
+    radial-gradient(40% 28% at 18% 22%, #dda9ff1f, transparent 70%),
+    radial-gradient(34% 24% at 82% 30%, #86efbe17, transparent 70%),
+    radial-gradient(40% 26% at 62% 78%, #ff9c7014, transparent 70%),
+    radial-gradient(30% 24% at 14% 86%, #9dccff14, transparent 70%),
+    #07080a;
+}
+.loadout-backdrop::before {
+  /* Fine grid. */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#ffffff08 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, #ffffff08 1px, transparent 1px) 0 0 / 48px 48px;
+}
+.loadout-backdrop::after {
+  /* Fade into the page at the top and bottom (cheaper than a mask). */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, var(--bg) 0, transparent 140px, transparent calc(100% - 140px), var(--bg) 100%),
+    radial-gradient(ellipse at 50% 40%, transparent 45%, #00000090 100%);
+}
+
+/* The 3D world fades out once the visitor is past the last level (it also stops rendering). */
+.world-layer canvas { transition: opacity .5s; }
+.world-layer[data-world-idle] canvas { opacity: 0; }
+
+.loadout .chapter-divider {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  margin-bottom: clamp(28px, 4vw, 56px);
+  color: #b9a8d6;
+}
+.loadout .chapter-divider b { color: var(--accent); }
+
+.loadout-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 24px 48px;
+  margin-bottom: clamp(30px, 4.5vw, 64px);
+}
+.loadout-heading .label { color: var(--accent); margin-bottom: 14px; }
+.loadout-heading h2 {
+  margin: 0 0 18px;
+  font: 600 clamp(3rem, 7vw, 6.4rem)/.9 var(--display);
+  letter-spacing: -.06em;
+}
+.loadout-heading h2 em { font: italic 400 1.05em/1 var(--serif); letter-spacing: -.03em; color: var(--accent); }
+.loadout-lede { max-width: 640px; margin: 0; color: #c9c7d3; line-height: 1.6; }
+
+.loadout-stats { display: flex; gap: 10px; margin: 0; }
+.loadout-stats div {
+  min-width: 110px;
+  padding: 12px 14px;
+  background: #0e0f13;
+  border: 1px solid #dda9ff33;
+  box-shadow: 5px 5px 0 #000;
+}
+.loadout-stats dt { color: #a99cc0; font-size: .6rem; }
+.loadout-stats dd { margin: 6px 0 0; font: 600 2.4rem/1 var(--display); letter-spacing: -.04em; color: #f5edff; text-transform: none; }
+
+/* Inventory grid */
+.inventory {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: clamp(14px, 1.4vw, 22px);
+}
+
+.skill-cluster {
+  --cluster-ink: #dda9ff;
+  --mx: 50%;
+  --my: 0%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 18px 14px;
+  background:
+    radial-gradient(420px circle at var(--mx) var(--my), color-mix(in srgb, var(--cluster-ink), transparent 88%), transparent 60%),
+    linear-gradient(180deg, #121419, #0b0c10);
+  border: 1px solid color-mix(in srgb, var(--cluster-ink), transparent 72%);
+  box-shadow: 0 0 0 1px #000, 8px 8px 0 #000;
+  transition: translate .35s cubic-bezier(.2, .9, .3, 1), border-color .3s, box-shadow .35s;
+  animation-delay: var(--cluster-delay);
+}
+.skill-cluster::before {
+  /* Glowing top edge. */
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cluster-ink), transparent);
+  opacity: .55;
+  transition: opacity .3s;
+}
+.skill-cluster::after {
+  /* HUD corner brackets. */
+  content: '';
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  --c: color-mix(in srgb, var(--cluster-ink), transparent 30%);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 12px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 1px 12px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 12px 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px 12px no-repeat;
+  opacity: .7;
+}
+.skill-cluster:hover, .skill-cluster:focus-within {
+  z-index: 3;
+  translate: -3px -4px;
+  border-color: color-mix(in srgb, var(--cluster-ink), transparent 35%);
+  box-shadow: 0 0 0 1px #000, 12px 12px 0 #000;
+}
+.skill-cluster:hover::before, .skill-cluster:focus-within::before { opacity: 1; }
+
+.cluster-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed color-mix(in srgb, var(--cluster-ink), transparent 70%);
+}
+.cluster-glyph {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font: 700 .9rem/1 var(--mono);
+  color: #0b0c10;
+  background: var(--cluster-ink);
+  box-shadow: 3px 3px 0 #000;
+  transform: rotate(-4deg);
+}
+.cluster-head h3 { margin: 0; color: var(--cluster-ink); font-size: .72rem; letter-spacing: .12em; }
+.cluster-count { color: #8d8a99; }
+
+.cluster-skills { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+
+.skill-node {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 9px 10px 9px 12px;
+  outline: none;
+  cursor: default;
+  transition: background .25s;
+}
+.skill-node::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--cluster-ink);
+  transform: scaleY(0);
+  transition: transform .25s;
+}
+.skill-node:hover, .skill-node:focus-visible { background: color-mix(in srgb, var(--cluster-ink), transparent 92%); }
+.skill-node:hover::before, .skill-node:focus-visible::before { transform: scaleY(1); }
+.skill-node:focus-visible { box-shadow: inset 0 0 0 1px var(--cluster-ink); }
+
+.skill-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.skill-name { font: 500 .92rem/1.25 var(--display); color: #ecebf2; }
+.skill-years { flex: none; color: var(--cluster-ink); font-size: .74rem; }
+.skill-years small { margin-left: 1px; font-size: .6rem; color: #8d8a99; }
+
+.skill-meter { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.skill-meter i {
+  height: 5px;
+  background: #ffffff12;
+  transform: skewX(-24deg);
+}
+.skill-meter i[data-on] {
+  background: var(--cluster-ink);
+}
+/* Segments light up one after another when the card is hovered. */
+.skill-cluster:hover .skill-meter i[data-on] { animation: meter-run .5s ease-out both; }
+.skill-meter i:nth-child(2) { animation-delay: .03s; }
+.skill-meter i:nth-child(3) { animation-delay: .06s; }
+.skill-meter i:nth-child(4) { animation-delay: .09s; }
+.skill-meter i:nth-child(5) { animation-delay: .12s; }
+.skill-meter i:nth-child(6) { animation-delay: .15s; }
+.skill-meter i:nth-child(7) { animation-delay: .18s; }
+.skill-meter i:nth-child(8) { animation-delay: .21s; }
+.skill-meter i:nth-child(9) { animation-delay: .24s; }
+.skill-meter i:nth-child(10) { animation-delay: .27s; }
+@keyframes meter-run { from { opacity: .15; } to { opacity: 1; } }
+
+/* Résumé note: a floating card under the hovered skill. No layout change, so nothing reflows. */
+.skill-detail {
+  position: absolute;
+  z-index: 6;
+  left: 8px;
+  right: 8px;
+  top: calc(100% - 4px);
+  padding: 9px 11px;
+  font-size: .8rem;
+  line-height: 1.45;
+  color: #e4e1ee;
+  background: #15171d;
+  border: 1px solid color-mix(in srgb, var(--cluster-ink), transparent 50%);
+  box-shadow: 0 0 0 1px #000, 6px 6px 0 #000;
+  opacity: 0;
+  translate: 0 -4px;
+  pointer-events: none;
+  transition: opacity .18s, translate .18s;
+}
+.skill-node:hover .skill-detail, .skill-node:focus-visible .skill-detail { opacity: 1; translate: 0 0; }
+.skill-node:hover, .skill-node:focus-within { z-index: 6; }
+.skill-card-levels { display: flex; flex-wrap: wrap; gap: 6px; }
+.skill-card-levels a {
+  padding: 3px 7px;
+  font-size: .58rem;
+  color: var(--level-ink);
+  border: 1px solid color-mix(in srgb, var(--level-ink), transparent 50%);
+  background: color-mix(in srgb, var(--level-ink), transparent 90%);
+}
+.skill-card-levels a:hover { background: var(--level-ink); color: #0b0c10; }
+
+.loadout-footnote { margin-top: clamp(24px, 3vw, 40px); color: #8d8a99; }
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-cluster, .skill-detail { transition: none; }
+  .skill-cluster:hover .skill-meter i[data-on] { animation: none; }
+}
+
+@media (max-width: 880px) {
+  .loadout-heading { grid-template-columns: minmax(0, 1fr); }
+  .loadout-stats div { min-width: 0; flex: 1; }
+  .loadout-stats dd { font-size: 1.8rem; }
+}

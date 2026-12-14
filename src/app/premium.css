@@ -1,0 +1,92 @@
+/* ==========================================================================
+   Premium finish — loaded last.
+   Warm ink + champagne-gold house palette (each level keeps its own colour),
+   brushed-metal display type, serif accents, film grain and refined focus states.
+   ========================================================================== */
+:root {
+  --bg: #0b0a09;
+  --paper: #f1ebe1;
+  --muted: #a69e93;
+  --gold: #f0c674;
+  --gold-hi: #ffe3a8;
+  --gold-deep: #a87a3e;
+  --ember: #ff7a3c;
+  --line: #e9dcc626;
+  --metal: linear-gradient(176deg, #fffaf0 0%, #f4e8d2 40%, #dcc08e 72%, #a87a3e 100%);
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  background: var(--bg);
+}
+body { background: radial-gradient(120% 80% at 50% -10%, #1a140d 0%, var(--bg) 55%) fixed, var(--bg); }
+::selection { background: #f0c67459; color: #fffaf0; }
+:focus-visible { outline-color: var(--gold); }
+
+/* Hero title: brushed ivory → champagne metal (the full stop keeps the shot colour) */
+.hero h1 .hero-glyph:not(.title-dot) {
+  background: var(--metal);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.hero h1 { filter: drop-shadow(0 .02em 0 rgba(40, 20, 6, .9)) drop-shadow(0 0 .45em rgba(0, 0, 0, .45)); }
+
+/* Big section headings get the same metal; serif italics read as gold foil */
+/* zero specificity: anything that already styles a heading's colour wins */
+:where(h2:not(.level-name, #ebay-title)) {
+  background: var(--metal);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+
+:where(h2:not(.level-name, #ebay-title)) em {
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold) 55%, #c99545);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  padding-right: .06em;
+}
+
+/* Mono labels: a touch more air for a quieter, more editorial feel */
+.mono, .label, .hero-kicker, .reel-controls { letter-spacing: .12em; }
+
+/* Header "Sound on" while the browser is still holding audio: pulse until the first tap */
+html[data-audio="locked"] [data-sound] { position: relative; }
+html[data-audio="locked"] [data-sound]::after {
+  content: ""; position: absolute; top: -3px; right: -3px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--gold); box-shadow: 0 0 0 0 rgba(240, 198, 116, .7);
+  animation: audio-ping 1.6s ease-out infinite;
+}
+@keyframes audio-ping { to { box-shadow: 0 0 0 9px rgba(240, 198, 116, 0); } }
+
+/* Film grain: one static, pre-rendered noise layer (no blending, no animation → cheap) */
+.experience::after {
+  content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none;
+  opacity: .055;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .88  0 0 0 1.4 -.35'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+[data-recruiter-mode]::after { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-audio="locked"] [data-sound]::after { animation: none; }
+}
+
+/* The 3D world arrives after the intro: ease it in rather than popping */
+.world-layer canvas { animation: world-in 1.1s ease-out backwards; }
+@keyframes world-in { from { opacity: 0; } }
+
+/* Phones: nothing below ~9px (labels that were 7.7–8.8px) */
+@media (max-width: 767px) {
+  .toy-label, .toy-pack span, .market-screen-head span, .market-bill-handle span,
+  .shot-button span, .shot-button strong, .level-ticker span, .bz-tag b,
+  .ib-honesty, .bz-honesty, .p1-time, .p1-time b, .p1-hud span, time.mono { font-size: 9px; }
+  .bz-hint { font-size: 9.5px; }
+}
+
+/* Full-bleed level stages (eBay, Intel) extend into the page gutters with negative margins.
+   A per-chapter clip was cutting them off at the gutter on every screen size; the page-level
+   clip on html/body/.journal already stops anything from widening the page. */
+.chapter { overflow-x: visible; }

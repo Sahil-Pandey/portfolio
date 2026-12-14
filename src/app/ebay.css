@@ -1,0 +1,569 @@
+/* eBay — THE BLAZE level styles */
+
+.ebay { --accent: #ff9c70; }
+
+/* --- Blaze Scene (full-viewport fire overlay) ------------------------------- */
+
+.blaze-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.blaze-scene[data-active="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.world-layer[data-fire-view="board"] .blaze-scene,
+.world-layer[data-fire-view="intro"] .blaze-scene {
+  opacity: 1;
+}
+
+/* Fire inset tracked by JS */
+.world-layer {
+  --fire-inset: 0;
+}
+
+/* --- Firefighter Puppet (2D DOM overlay) ----------------------------------- */
+
+.firefighter-puppet {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  translate: -50% 0;
+  width: clamp(180px, 22vw, 320px);
+  aspect-ratio: 3 / 4;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.puppet-sprite {
+  position: absolute;
+  inset: 0;
+  background: var(--puppet-atlas) center bottom / contain no-repeat;
+  transform-origin: 50% 85%;
+  transition: transform 0.15s cubic-bezier(.2,.7,.28,1);
+  filter: drop-shadow(-4px 8px 6px #000c) drop-shadow(0 0 10px #ff692f);
+}
+
+/* State-based animations */
+.firefighter-puppet[data-state="idle"] .puppet-sprite {
+  animation: puppet-breathe 2.5s ease-in-out infinite;
+}
+
+.firefighter-puppet[data-state="aim"] .puppet-sprite {
+  animation: puppet-aim 0.3s ease-out forwards;
+}
+
+.firefighter-puppet[data-state="spray"] .puppet-sprite {
+  animation: puppet-spray 0.15s steps(2) infinite;
+}
+
+.firefighter-puppet[data-state="recoil"] .puppet-sprite {
+  animation: puppet-recoil 0.4s cubic-bezier(.2,.7,.28,1) forwards;
+}
+
+.firefighter-puppet[data-state="victory"] .puppet-sprite {
+  animation: puppet-victory 0.6s cubic-bezier(.2,.7,.28,1) forwards;
+}
+
+@keyframes puppet-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.01); }
+}
+
+@keyframes puppet-aim {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(var(--aim-rotate, 0deg)); }
+}
+
+@keyframes puppet-spray {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-2px); }
+}
+
+@keyframes puppet-recoil {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  30% { transform: translateX(-8px) rotate(-5deg) scale(1.05); }
+  60% { transform: translateX(4px) rotate(2deg); }
+}
+
+@keyframes puppet-victory {
+  0% { transform: translateY(0) rotate(0deg); }
+  40% { transform: translateY(-15px) rotate(-8deg) scale(1.1); }
+  100% { transform: translateY(-8px) rotate(-3deg) scale(1.05); }
+}
+
+/* --- Water Stream (DOM) ---------------------------------------------------- */
+
+.water-stream {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  overflow: hidden;
+}
+
+.water-droplet {
+  position: absolute;
+  width: 6px;
+  height: 10px;
+  background: radial-gradient(ellipse at 50% 30%, #4de4ff 0%, #0088cc 60%, transparent 100%);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  transform-origin: center bottom;
+  animation: droplet-fall 0.4s ease-out forwards;
+}
+
+@keyframes droplet-fall {
+  from { opacity: 1; transform: scale(1) rotate(0deg); }
+  to { opacity: 0; transform: scale(0.5) rotate(180deg); }
+}
+
+.water-impact {
+  position: absolute;
+  translate: -50% -50%;
+  width: 40px;
+  height: 40px;
+  pointer-events: none;
+}
+
+.water-impact::before,
+.water-impact::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid #4de4ff;
+  border-radius: 50%;
+  animation: impact-ring 0.5s ease-out forwards;
+}
+
+.water-impact::after {
+  animation-delay: 0.1s;
+  border-color: #a0e8ff;
+}
+
+@keyframes impact-ring {
+  from { transform: scale(0.2); opacity: 1; }
+  to { transform: scale(2.5); opacity: 0; }
+}
+
+/* Steam puffs */
+.water-impact::before {
+  box-shadow:
+    10px -5px 0 -2px #c8f4ff,
+    -8px -12px 0 -1px #b0edff,
+    15px 3px 0 -3px #d8f8ff;
+}
+
+/* --- Hotspots -------------------------------------------------------------- */
+
+.fire-hotspot {
+  position: absolute;
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  background: #0c0e0bee;
+  border: 1px solid var(--hotspot-color);
+  border-radius: 4px;
+  backdrop-filter: blur(8px);
+  color: var(--hotspot-color);
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: crosshair;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
+  z-index: 25;
+}
+
+.fire-hotspot:hover,
+.fire-hotspot:focus-visible {
+  transform: var(--pulse-scale, 1) translate(-50%, -50%) scale(1.1);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--hotspot-color) 60%, transparent);
+  outline: none;
+}
+
+.hotspot-pulse {
+  position: absolute;
+  inset: -8px;
+  border: 2px solid var(--hotspot-color);
+  border-radius: 8px;
+  opacity: var(--pulse-opacity, 0);
+  animation: hotspot-pulse 1.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes hotspot-pulse {
+  0%, 100% { transform: scale(var(--pulse-scale, 1)); opacity: calc(var(--pulse-opacity, 0) * 0.5); }
+  50% { transform: scale(calc(var(--pulse-scale, 1) * 1.4)); opacity: var(--pulse-opacity, 0); }
+}
+
+.hotspot-core {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--hotspot-color);
+  box-shadow: 0 0 8px var(--hotspot-color), 0 0 16px var(--hotspot-color);
+  animation: core-glow 1s ease-in-out infinite;
+}
+
+@keyframes core-glow {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 8px var(--hotspot-color), 0 0 16px var(--hotspot-color); }
+  50% { transform: scale(1.3); box-shadow: 0 0 14px var(--hotspot-color), 0 0 28px var(--hotspot-color); }
+}
+
+.rack-hotspots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.rack-hotspots .fire-hotspot {
+  pointer-events: auto;
+}
+
+/* --- Incident Timeline ----------------------------------------------------- */
+
+.incident-timeline {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 320px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 12px;
+  background: #0e100cee;
+  border: 1px solid #ff9c7040;
+  border-radius: 8px;
+  backdrop-filter: blur(12px);
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  z-index: 30;
+}
+
+.incident-timeline-demo {
+  position: relative;
+  right: auto;
+  top: auto;
+  translate: none;
+  width: 100%;
+  max-width: 480px;
+  margin: 24px auto 0;
+  max-height: none;
+}
+
+.timeline-track {
+  position: absolute;
+  left: 14px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, #ff9c70, #ff692c);
+}
+
+.timeline-event {
+  position: relative;
+  padding-left: 36px;
+  margin-bottom: 14px;
+  opacity: 0;
+  transform: translateX(-20px);
+  animation: event-reveal 0.4s ease-out forwards;
+}
+
+.incident-timeline-demo .timeline-event {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+.incident-timeline-demo .timeline-event.current {
+  animation: event-reveal 0.4s ease-out forwards;
+}
+
+@keyframes event-reveal {
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.timeline-marker {
+  position: absolute;
+  left: 6px;
+  top: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid;
+  background: #0c0e0b;
+  box-shadow: 0 0 0 3px #0c0e0b;
+}
+
+.timeline-event.timeline-alert .timeline-marker { border-color: #ef4444; box-shadow: 0 0 0 3px #0c0e0b, 0 0 8px #ef4444; }
+.timeline-event.timeline-action .timeline-marker { border-color: #fde047; box-shadow: 0 0 0 3px #0c0e0b, 0 0 8px #fde047; }
+.timeline-event.timeline-recovery .timeline-marker { border-color: #86efbe; box-shadow: 0 0 0 3px #0c0e0b, 0 0 8px #86efbe; }
+.timeline-event.timeline-info .timeline-marker { border-color: #9dccff; box-shadow: 0 0 0 3px #0c0e0b, 0 0 8px #9dccff; }
+
+.timeline-content { display: flex; flex-direction: column; gap: 2px; }
+.timeline-time { color: #888; font-size: 0.6rem; }
+.timeline-label { color: #ffeedd; font-weight: 500; }
+.timeline-detail { color: #aaa; font-size: 0.55rem; }
+
+.timeline-complete {
+  padding-top: 16px;
+  border-top: 1px dashed #ff9c7040;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #86efbe;
+  font-weight: 700;
+}
+
+.timeline-duration { color: #ff9c70; }
+
+/* --- Firefight Board (Game) ------------------------------------------------ */
+
+.firefight-shell {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.6;
+  background: #0c0e0b;
+  border: 1px solid #ff9c7030;
+  overflow: hidden;
+}
+
+.firefight-shell[data-fire-state="active"] {
+  border-color: #ff9c70;
+  box-shadow: inset 0 0 40px #ff692f10, 0 0 30px #ff692f20;
+}
+
+.firefight-shell[data-fire-state="victory"] {
+  border-color: #86efbe;
+  box-shadow: inset 0 0 40px #86efbe20, 0 0 30px #86efbe30;
+}
+
+.figure-stage.figure-firefighter {
+  position: absolute;
+  inset: 0;
+  background: none;
+  border: none;
+  margin: 0;
+}
+
+.figure-stage.figure-firefighter .figure-set {
+  display: none; /* We use the full-screen fire overlay instead */
+}
+
+.figure-stage.figure-firefighter .figure-interface {
+  top: 12px;
+  left: 12px;
+  right: 12px;
+}
+
+.figure-stage.figure-firefighter .figure-dialogue {
+  bottom: 120px;
+  right: 12px;
+  left: auto;
+  max-width: 280px;
+}
+
+.figure-stage.figure-firefighter .figure-action {
+  bottom: 12px;
+  right: 12px;
+}
+
+.figure-stage.figure-firefighter .figure-crossover {
+  bottom: 12px;
+  left: 12px;
+}
+
+/* Firefight Controls */
+.firefight-controls {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 16px 20px 24px;
+  background: linear-gradient(0deg, #0c0e0bee 0%, transparent 100%);
+  backdrop-filter: blur(20px);
+  z-index: 10;
+}
+
+.firefight-readout {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+  color: #ff9c70;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+}
+
+.firefight-readout label { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.firefight-readout progress { flex: 1; max-width: 200px; height: 6px; accent-color: #ff9c70; }
+.firefight-time { min-width: 52px; text-align: right; color: #aaa; }
+
+.firefight-status {
+  color: #aaa;
+  font-size: 0.75rem;
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.firefight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.firefight-actions button {
+  padding: 10px 16px;
+  background: #141610;
+  border: 1px solid #ff9c7060;
+  color: #ff9c70;
+  font: 600 0.7rem var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.firefight-actions button:hover,
+.firefight-actions button:focus-visible {
+  background: #ff9c70;
+  color: #0c0e0b;
+  border-color: #ff9c70;
+  box-shadow: 0 0 16px #ff9c7060;
+}
+
+.firefight-actions button[hidden] { display: none; }
+
+.firefight-actions [data-fire-sectors] {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.firefight-actions [data-fire-sectors] button {
+  padding: 8px 12px;
+  font-size: 0.65rem;
+  background: #0c0e0b;
+  border-color: #ff9c7030;
+}
+
+.firefight-actions [data-fire-sectors] button:hover {
+  background: #ff9c70;
+  color: #0c0e0b;
+}
+
+.firefight-hint {
+  color: #666;
+  font-size: 0.65rem;
+  font-family: var(--mono);
+}
+
+/* --- Title Card Fire Reuse ------------------------------------------------- */
+
+#ebay .level-card-artboard {
+  position: relative;
+  overflow: visible;
+}
+
+#ebay .level-card-artboard::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(ellipse at 50% 120%, #ff692f40 0%, transparent 60%),
+    radial-gradient(ellipse at 30% 80%, #ff9c7020 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, #ff9c7020 0%, transparent 50%);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+  z-index: -1;
+}
+
+#ebay .level-card-artboard[data-fire-active="true"]::before {
+  opacity: 1;
+  animation: title-card-flame 3s ease-in-out infinite;
+}
+
+@keyframes title-card-flame {
+  0%, 100% { transform: scale(1) translateY(0); filter: blur(0); }
+  50% { transform: scale(1.05) translateY(-4px); filter: blur(2px); }
+}
+
+/* --- Mobile Adjustments ---------------------------------------------------- */
+
+@media (max-width: 767px) {
+  .incident-timeline {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    top: auto;
+    translate: none;
+    width: 100%;
+    max-height: 40vh;
+    border-radius: 12px 12px 0 0;
+    border-top: 2px solid #ff9c70;
+  }
+
+  .firefighter-puppet {
+    width: clamp(140px, 30vw, 200px);
+    bottom: 12%;
+  }
+
+  .firefight-controls {
+    padding: 12px 16px 16px;
+  }
+
+  .firefight-readout {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .firefight-readout progress { max-width: 100%; }
+
+  .firefight-actions { gap: 6px; }
+  .firefight-actions button { padding: 8px 12px; font-size: 0.65rem; }
+}
+
+/* --- Reduced Motion -------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .firefighter-puppet .puppet-sprite,
+  .hotspot-pulse,
+  .hotspot-core,
+  .water-droplet,
+  .water-impact::before,
+  .water-impact::after,
+  .timeline-event,
+  #ebay .level-card-artboard::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* --- Recruiter Mode -------------------------------------------------------- */
+
+[data-recruiter-mode] .blaze-scene,
+[data-recruiter-mode] .firefighter-puppet,
+[data-recruiter-mode] .water-stream,
+[data-recruiter-mode] .rack-hotspots,
+[data-recruiter-mode] .firefight-controls,
+[data-recruiter-mode] .incident-timeline {
+  display: none !important;
+}
+
+[data-recruiter-mode] .figure-stage.figure-firefighter .figure-set {
+  display: block;
+}
