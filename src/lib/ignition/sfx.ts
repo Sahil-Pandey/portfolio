@@ -2,23 +2,25 @@
  * Real-time sound design for the Ignition intro — all synthesized, no files.
  * Drone bed and data blips while the board powers up, whooshes for each falling note,
  * thuds and sizzle on landing, zaps when fire reaches the die, a riser into the overload,
- * a sub boom, metallic title slams, a chime on ready, and a blade "shing" on Enter.
+ * a sub boom, metallic title slams, and a chime on ready.
  */
 const OVERLOAD = 3.1;
 
 export class IntroSfx {
   private readonly ctx: AudioContext;
+  private readonly compressor: DynamicsCompressorNode;
   private readonly out: GainNode;
   private readonly verb: ConvolverNode;
   private readonly noise: AudioBuffer;
   private offset = 0; // ctx.currentTime − engine time
   private started = false;
-  private crackle?: GainNode;
+  private crackleSource?: AudioBufferSourceNode;
   private lastLand = 0;
 
   constructor(ctx: AudioContext) {
     this.ctx = ctx;
     const comp = ctx.createDynamicsCompressor();
+    this.compressor = comp;
     comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
     comp.connect(ctx.destination);
     this.out = ctx.createGain();
@@ -77,15 +79,16 @@ export class IntroSfx {
     src.buffer = this.makeCrackle(3);
     src.loop = true;
     const hp = this.ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
-    this.crackle = this.ctx.createGain();
-    const c = this.crackle.gain;
+    const crackle = this.ctx.createGain();
+    const c = crackle.gain;
     c.setValueAtTime(0, now);
     c.linearRampToValueAtTime(engineTime < 2 ? 0.55 : 0.4, Math.max(now + 0.4, at(1.6)));
     c.linearRampToValueAtTime(0.8, Math.max(now + 0.5, at(OVERLOAD - 0.1)));
     c.linearRampToValueAtTime(0.28, Math.max(now + 0.6, at(OVERLOAD + 1.2)));
-    src.connect(hp).connect(this.crackle);
-    this.send(this.crackle, 0.15);
+    src.connect(hp).connect(crackle);
+    this.send(crackle, 0.15);
     src.start(now);
+    this.crackleSource = src;
 
     if (engineTime >= OVERLOAD) this.pad(now + 0.05);
   }
@@ -195,26 +198,11 @@ export class IntroSfx {
     o.stop(t + 0.15);
   }
 
-  slash() {
-    if (!this.started) return;
-    const t = this.ctx.currentTime;
-    const n = this.noiseSource(t, 0.8);
-    const hp = this.ctx.createBiquadFilter(); hp.type = 'bandpass'; hp.Q.value = 0.9;
-    hp.frequency.setValueAtTime(700, t); hp.frequency.exponentialRampToValueAtTime(9000, t + 0.32);
-    const g = this.env(t, 0.42, 0.12, 0.35); n.connect(hp).connect(g); this.send(g, 0.4);
-    [2217, 3322, 4980].forEach((f, i) => {
-      const o = this.osc('sine', f, t + 0.1);
-      const og = this.env(t + 0.1, 0.03 / (i + 1), 0.002, 0.7); o.connect(og); this.send(og, 0.8);
-      o.stop(t + 1.5);
-    });
-  }
-
-  fadeOut(seconds = 1.8) {
-    const t = this.ctx.currentTime;
-    this.out.gain.cancelScheduledValues(t);
-    this.out.gain.setValueAtTime(this.out.gain.value, t);
-    this.out.gain.linearRampToValueAtTime(0, t + seconds);
-    setTimeout(() => { try { this.out.disconnect(); } catch { /* gone */ } }, (seconds + 0.5) * 1000);
+  dispose() {
+    // Disconnect only the intro graph, not the shared context used by the theme.
+    this.compressor.disconnect();
+    this.crackleSource?.stop();
+    this.crackleSource = undefined;
   }
 
   /* ---------- building blocks ---------- */
