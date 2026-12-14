@@ -84,6 +84,11 @@ export function startBoot(root, store, signal) {
   }
 
   /* ---------- flow ---------- */
+  function stopSfx() {
+    sfx?.dispose();
+    sfx = null;
+  }
+
   function release() {
     if (released) return;
     released = true;
@@ -94,6 +99,7 @@ export function startBoot(root, store, signal) {
 
   function finish() {
     controller.abort();
+    stopSfx();
     engine?.dispose();
     engine = undefined;
     panel.hidden = true;
@@ -107,12 +113,9 @@ export function startBoot(root, store, signal) {
   function go(sound, gesture) {
     if (entered) return;
     entered = true;
+    stopSfx();
     root.dispatchEvent(new CustomEvent('ignitionenter', { detail: { sound, gesture } }));
     track('intro_enter', { sound_on: sound, skipped_early: panel.dataset.phase !== 'ready' });
-    if (sfx) {
-      if (sound) sfx.slash();
-      sfx.fadeOut(sound ? 2.4 : 0.3);
-    }
     if (!engine) { finish(); return; }
     engine.exit();
     panel.dataset.phase = 'exit';
@@ -182,7 +185,6 @@ export function startBoot(root, store, signal) {
 
   signal.addEventListener('abort', () => {
     clearTimeout(hideTimer);
-    sfx?.fadeOut(0.2);
     finish();
   }, { once: true });
 
