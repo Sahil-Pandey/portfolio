@@ -119,3 +119,7 @@ html[data-audio="locked"] [data-sound]::after {
   .sound-toast { top: 60px; bottom: auto; translate: 0 -12px; font-size: .64rem; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .sound-toast-eq i { animation: none; } }
+
+/* Full-screen level stages and the panel under the eBay fire sit above the fixed 3D world layer
+   (z-index 1), so the next level's scene can never bleed over them. */
+.bz-track, .ib-track, .bz-after { position: relative; z-index: 2; }

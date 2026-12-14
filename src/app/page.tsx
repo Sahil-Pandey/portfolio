@@ -1,8 +1,3 @@
-import './projects.css';
-import './playerone.css';
-import './buttons.css'; // shared control styles override section styles
-import './ignition.css';
-import './premium.css'; // last: palette + typographic finish
 import { WorldLayer } from '../components/world/WorldLayer';
 import { Ignition } from '../components/Ignition';
 import { CareerMap } from '../components/CareerHud';

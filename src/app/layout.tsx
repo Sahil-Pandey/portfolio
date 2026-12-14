@@ -11,6 +11,12 @@ import './silicon.css';
 import './loadout.css';
 import './blaze.css';
 import './inspection.css';
+import './projects.css';
+import './playerone.css';
+import './buttons.css'; // shared control styles override section styles
+import './ignition.css';
+import './premium.css'; // last: palette + typographic finish
+// All styles load from the layout as one stylesheet: Next's dev server can drop page-level CSS links.
 
 // Fonts ship with the repo (latin subsets, OFL): no network at build or run time, preloaded, no layout shift.
 const display = localFont({ src: './fonts/space-grotesk-latin.woff2', weight: '300 700', variable: '--font-display', display: 'swap', adjustFontFallback: 'Arial' });
