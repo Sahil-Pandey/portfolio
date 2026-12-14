@@ -2,6 +2,7 @@ import { IgnitionEngine } from './ignition/engine';
 import { IntroSfx } from './ignition/sfx';
 import { getAudioContext } from './audioContext';
 import { fontStack } from './fonts';
+import { track } from './track';
 
 export function dataSaverEnabled(connection = navigator.connection) {
   return Boolean(connection?.saveData || ['slow-2g', '2g'].includes(connection?.effectiveType));
@@ -107,6 +108,7 @@ export function startBoot(root, store, signal) {
     if (entered) return;
     entered = true;
     root.dispatchEvent(new CustomEvent('ignitionenter', { detail: { sound, gesture } }));
+    track('intro_enter', { sound_on: sound, skipped_early: panel.dataset.phase !== 'ready' });
     if (sfx) {
       if (sound) sfx.slash();
       sfx.fadeOut(sound ? 2.4 : 0.3);

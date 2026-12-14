@@ -1,3 +1,4 @@
+import { track } from './track';
 export function connectFigures(root, store) {
   const experience = root.querySelector('.experience');
   const stages = [...root.querySelectorAll('[data-figure]')];
@@ -48,6 +49,7 @@ export function connectFigures(root, store) {
     }
 
     const name = root.querySelector('[data-pack="' + figure + '"] strong').textContent;
+    track('level_complete', { level: { firefighter: 'ebay', tycoon: 'cme', architect: 'intel', player: 'vit' }[figure] ?? figure, figure: name });
     toast.textContent = 'Figure unlocked: ' + name;
     toast.classList.add('is-visible');
     toastTimer = setTimeout(() => store.getState().dismissAnnouncement(), 3300);
@@ -199,7 +201,10 @@ export function connectFigures(root, store) {
   const firstGesture = () => { if (store.getState().sound) ensureEngine(); };
   for (const name of ['pointerdown', 'keydown']) window.addEventListener(name, firstGesture, { signal, once: true, capture: true });
 
-  mode.addEventListener('click', () => store.getState().setRecruiter(!isRecruiter()), { signal });
+  mode.addEventListener('click', () => {
+    store.getState().setRecruiter(!isRecruiter());
+    track('recruiter_mode', { on: isRecruiter() });
+  }, { signal });
   sound.addEventListener('click', async () => {
     const state = store.getState();
     // Sound is on but the browser hasn't let it start yet: this click starts it (see soundtrack.mjs).

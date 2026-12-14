@@ -10,6 +10,7 @@
  */
 import { dataSaverEnabled } from './boot.mjs';
 import { getAudioContext } from './audioContext';
+import { track } from './track';
 
 const SOURCES = [
   ['/audio/on-the-line-theme.webm', 'audio/webm; codecs="opus"'],
@@ -183,6 +184,7 @@ export function connectSoundtrack(root, store) {
   }, { signal });
 
   const unsubscribe = store.subscribe((state, previous) => {
+    if (state.sound !== previous.sound) track('sound_toggle', { on: state.sound });
     if (state.sound !== previous.sound || state.recruiter !== previous.recruiter) apply();
   });
   document.addEventListener('visibilitychange', apply, { signal });

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
+import Script from 'next/script';
 import type { ReactNode } from 'react';
 import './globals.css';
 import './cinematic.css';
@@ -26,6 +27,9 @@ const mono = localFont({
 });
 
 const description = 'Sahil Pandey — software engineer. Platform & reliability at eBay, financial systems at CME Group, silicon validation at Intel. An interactive, cinematic portfolio.';
+
+// Google Analytics 4: set NEXT_PUBLIC_GA_ID (e.g. G-ABC123XYZ) in Vercel to turn it on.
+const gaId = /^G-[A-Z0-9]+$/.test(process.env.NEXT_PUBLIC_GA_ID?.trim() ?? '') ? process.env.NEXT_PUBLIC_GA_ID!.trim() : null;
 
 // Vercel sets VERCEL=1 during its builds; the analytics endpoints only exist there.
 const onVercel = process.env.VERCEL === '1';
@@ -70,6 +74,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
+        {gaId && (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
+            <Script id="ga4" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${gaId}');`}
+            </Script>
+          </>
+        )}
         {onVercel && (
           <>
             {/* Vercel Web Analytics + Speed Insights (cookie-free; enable both in the Vercel project) */}

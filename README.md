@@ -24,6 +24,10 @@ GSAP + Lenis, Web Audio. No server required.
 
 - `NEXT_PUBLIC_SITE_URL` — the deployed address, e.g. `https://sahilpandey.dev`. Used for the
   social-share preview (`public/og.jpg`). Set it in your host's environment variables too.
+- `NEXT_PUBLIC_GA_ID` — optional Google Analytics 4 Measurement ID (`G-…`). When set, GA4 loads and
+  receives custom events: `intro_enter`, `level_complete` (ebay / cme / intel / vit), `sound_toggle`,
+  `recruiter_mode`. Résumé downloads and outbound links are tracked by GA4's enhanced measurement.
+- Vercel Web Analytics + Speed Insights load automatically on Vercel builds (enable them in the project).
 - `PORTFOLIO_PUBLIC_EMAIL` — enables the email/copy controls in Contact. Blank = résumé and
   profile links only.
 

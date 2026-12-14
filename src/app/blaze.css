@@ -4,7 +4,7 @@
   --bz-header: var(--level-header, 62px);
   position: relative;
   display: grid;
-  height: 250svh;
+  height: 160svh; /* stage holds for ~60svh: enough to settle, never feels stuck (was 250svh) */
   margin: clamp(10px, 2vw, 28px) calc(-1 * var(--pad)) 0;
 }
 .bz-stage, .bz-caption {
@@ -285,7 +285,7 @@
 @media (max-width: 767px) {
   /* scroll room as a real box: sticky can't travel into padding, so padding-bottom never pinned the stage */
   .bz-track { display: block; height: auto; padding-bottom: 0; }
-  .bz-track::after { content: ""; display: block; height: 110svh; }
+  .bz-track::after { content: ""; display: block; height: 30svh; } /* short hold: one swipe moves on (was 110svh) */
   .bz-caption { position: relative; top: 0; width: auto; margin: 0 var(--pad) 14px; }
   .bz-stage { position: sticky; }
   .bz-hero { height: 40%; right: 2px; }
