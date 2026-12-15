@@ -19,6 +19,7 @@ export function connectPlayerOne(root: HTMLElement, store: GameStore) {
   const world = shell.querySelector<HTMLElement>('[data-p1-world]')!;
   const canvas = shell.querySelector<HTMLCanvasElement>('[data-p1-canvas]')!;
   const startButton = shell.querySelector<HTMLButtonElement>('[data-p1-start]')!;
+  const launchButton = root.querySelector<HTMLButtonElement>('[data-p1-launch]');
   const exitButton = shell.querySelector<HTMLButtonElement>('[data-p1-exit]')!;
   const banner = shell.querySelector<HTMLElement>('[data-p1-banner]')!;
   const toast = shell.querySelector<HTMLElement>('[data-p1-toast]')!;
@@ -158,6 +159,9 @@ export function connectPlayerOne(root: HTMLElement, store: GameStore) {
   // ---------- play / exit ----------
   function play() {
     if (staticMode()) return;
+    const mobile = matchMedia('(max-width: 767px)').matches;
+    // Capture the cabinet's in-flow height before the mobile stage becomes fixed.
+    if (mobile && !playing) shell.style.minHeight = shell.offsetHeight + 'px';
     coinSlot?.click(); // spends the visitor's coin on the cabinet: same token burst, same credit counter
     playing = true;
     shell.dataset.state = 'playing';
@@ -169,8 +173,7 @@ export function connectPlayerOne(root: HTMLElement, store: GameStore) {
     arpeggio([392, 523, 659]);
     stage.focus({ preventScroll: true });
     // Phones play full screen; lock the page behind the cabinet.
-    if (matchMedia('(max-width: 767px)').matches) {
-      shell.style.minHeight = shell.offsetHeight + 'px'; // hold the space so the page does not jump
+    if (mobile) {
       document.documentElement.style.overflow = 'hidden';
     }
     requestAnimationFrame(() => zoom(true));
@@ -186,12 +189,17 @@ export function connectPlayerOne(root: HTMLElement, store: GameStore) {
     showBanner('');
     toast.hidden = true;
     startButton.hidden = false;
-    startButton.querySelector('span')!.textContent = 'Press start';
+    startButton.querySelector('span')!.textContent = 'Play arcade game';
     game.reset('demo');
     Object.assign(input, { up: false, down: false, left: false, right: false, fire: false, target: null });
   }
 
   startButton.addEventListener('click', play, on);
+  launchButton?.addEventListener('click', () => {
+    if (staticMode() || playing) return;
+    stage.scrollIntoView({ block: 'center', behavior: 'instant' });
+    play();
+  }, on);
   exitButton.addEventListener('click', exit, on);
 
   // Keyboard while playing (the page does not scroll under the game).

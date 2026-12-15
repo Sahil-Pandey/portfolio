@@ -4,12 +4,17 @@ import { chapters } from '../lib/chapters';
 export function CareerMap() {
   return (
     <nav className="career-map" aria-label="Career timeline">
-      <span className="career-map-label">Career map</span>
-      {chapters.map(({ id, name, period, color }) => (
-        <a key={id} href={'#' + id} style={{ '--node-ink': color } as CSSProperties}>
-          <span><strong>{name}</strong><small>{period}</small></span>
-        </a>
-      ))}
+      <span className="career-map-label">Career timeline</span>
+      <ol className="career-map-track">
+        {chapters.map(({ id, title, period, color }) => (
+          <li key={id} style={{ '--node-ink': color } as CSSProperties}>
+            <a href={'#' + id}>
+              <strong>{title}</strong>
+              <small>{period}</small>
+            </a>
+          </li>
+        ))}
+      </ol>
     </nav>
   );
 }

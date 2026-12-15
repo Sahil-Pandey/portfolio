@@ -7,7 +7,7 @@ export function LevelTitleCard({ id }: { id: ChapterId }) {
   const style: (CSSProperties & { '--level-art': string }) | undefined = chapter.artwork
     ? { '--level-art': 'url("' + chapter.artwork + '")' }
     : undefined;
-  const details = id === 'projects' ? 'Skip to projects' : 'Skip to case study';
+  const details = id === 'projects' ? 'Explore the arcade' : 'Skip to case study';
 
   return (
     <div className={'level-intro level-intro--' + id} data-level-intro="" style={style}>

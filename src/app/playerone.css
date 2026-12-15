@@ -6,6 +6,14 @@
 .level-intro--projects .level-card-art { background: #0b0812 var(--level-art, none) 62% 50% / cover no-repeat; }
 .level-intro--projects .level-card-art::after { opacity: .18; }
 
+.arcade-play { display: grid; justify-items: start; gap: 14px; max-width: 290px; }
+.arcade-play p { margin: 0; color: #e0d2f1; }
+.arcade-credits { margin: 0 0 20px; }
+[data-recruiter-mode] :is(.arcade-play, .arcade-credits) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .arcade-play, .arcade-credits { display: none; }
+}
+
 .p1 { --p1: #b07cff; position: relative; z-index: 2; margin: 0 0 clamp(36px, 5vw, 70px); }
 .p1-stage {
   position: relative;
@@ -141,7 +149,6 @@
   border: 2px solid #000;
   border-radius: 50%;
 }
-.p1-start small { margin-left: 6px; font: 500 .56rem/1 var(--mono); letter-spacing: .08em; color: #12071fb0; }
 .p1-start:hover { box-shadow: 0 6px 0 #000, 0 0 0 4px #12071f, 0 0 0 8px #d4ff3a99, 0 0 60px 0 #d4ff3a; }
 .p1-start:active { translate: 0 5px; box-shadow: 0 1px 0 #000, 0 0 0 4px #12071f, 0 0 0 6px #d4ff3a66, 0 0 30px -4px #d4ff3a; }
 .p1-start:focus-visible { outline: 3px dashed #d4ff3a; outline-offset: 6px; }

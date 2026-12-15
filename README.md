@@ -28,8 +28,7 @@ GSAP + Lenis, Web Audio. No server required.
   receives custom events: `intro_enter`, `level_complete` (ebay / cme / intel / vit), `sound_toggle`,
   `recruiter_mode`. Résumé downloads and outbound links are tracked by GA4's enhanced measurement.
 - Vercel Web Analytics + Speed Insights load automatically on Vercel builds (enable them in the project).
-- `PORTFOLIO_PUBLIC_EMAIL` — enables the email/copy controls in Contact. Blank = résumé and
-  profile links only.
+- `PORTFOLIO_PUBLIC_EMAIL` — optional override for the email address shown in Contact.
 
 ## Deploy
 

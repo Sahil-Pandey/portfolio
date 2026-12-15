@@ -37,6 +37,8 @@ export function startBoot(root, store, signal) {
   const controller = new AbortController();
   const events = { signal: controller.signal };
   const canvas = panel.querySelector('canvas');
+  const shutter = panel.querySelector('.ig-shutter');
+  const rim = panel.querySelector('.ig-aperture');
   const enter = panel.querySelector('[data-ig-enter]');
   const alternate = panel.querySelector('[data-ig-mute]');
   const skip = panel.querySelector('[data-ig-skip]');
@@ -44,7 +46,9 @@ export function startBoot(root, store, signal) {
   let engine;
   let ctx = null;
   let sfx = null;
+  let releaseTimer;
   let hideTimer;
+  let revealAnimations = [];
   let entered = false;
   let released = false;
   let unlockTried = false;
@@ -55,9 +59,10 @@ export function startBoot(root, store, signal) {
   content.inert = true;
   panel.hidden = false;
   panel.setAttribute('data-live', '');
+  panel.removeAttribute('data-titled');
   panel.dataset.phase = 'build';
   if (!soundPref) {
-    enter.querySelector('small').textContent = 'sound off';
+    enter.querySelector('small').textContent = 'Sound off';
     alternate.textContent = 'Enter with sound';
   }
   skip.focus({ preventScroll: true });
@@ -92,18 +97,21 @@ export function startBoot(root, store, signal) {
   function release() {
     if (released) return;
     released = true;
-    content.inert = false;
     html.removeAttribute('data-booting');
     root.dispatchEvent(new Event('bootready'));
   }
 
   function finish() {
+    clearTimeout(releaseTimer);
+    clearTimeout(hideTimer);
     controller.abort();
     stopSfx();
     engine?.dispose();
     engine = undefined;
     panel.hidden = true;
+    revealAnimations.forEach(animation => animation.cancel());
     panel.removeAttribute('data-live');
+    content.inert = false;
     release();
     if (document.activeElement === document.body || panel.contains(document.activeElement)) {
       root.querySelector('#main')?.focus({ preventScroll: true });
@@ -116,36 +124,45 @@ export function startBoot(root, store, signal) {
     stopSfx();
     root.dispatchEvent(new CustomEvent('ignitionenter', { detail: { sound, gesture } }));
     track('intro_enter', { sound_on: sound, skipped_early: panel.dataset.phase !== 'ready' });
-    if (!engine) { finish(); return; }
-    engine.exit();
+    if (!engine || !shutter.animate) { finish(); return; }
     panel.dataset.phase = 'exit';
-    slash();
-    setTimeout(release, 160); // the hero starts animating while the slash opens
-    hideTimer = setTimeout(finish, 1000);
+    openAperture();
   }
 
-  /** Diagonal "blade" reveal: a hole opens along the slash line (evenodd clip-path). */
-  function slash() {
-    const line = panel.querySelector('.ig-slash');
-    const w = innerWidth, h = innerHeight;
-    line.style.width = Math.hypot(w, h) * 1.3 + 'px';
-    line.style.setProperty('--angle', Math.atan2(-h, w) + 'rad');
-    const shape = spread => {
-      const a = [-20 - spread, 120], b = [120 - spread, -20], c = [120 + spread, -20], d = [-20 + spread, 120];
-      const p = ([x, y]) => x + '% ' + y + '%';
-      return 'polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ' + [a, b, c, d, a].map(p).join(', ') + ')';
+  function openAperture() {
+    const { width, height } = shutter.getBoundingClientRect();
+    const radius = Math.hypot(width, height) * .57;
+    const circle = Array.from({ length: 41 }, (_, i) => {
+      const angle = i * Math.PI / 20;
+      return [Math.cos(angle) * radius, Math.sin(angle) * radius];
+    });
+    // The inner path cuts a real window through the title card, not a copy of the hero.
+    const cutout = scale => {
+      const points = circle.map(([x, y]) => `${width / 2 + x * scale}px ${height / 2 + y * scale}px`);
+      return `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${points.join(', ')})`;
     };
-    if (!panel.animate) return;
-    panel.animate(
-      [{ clipPath: shape(0) }, { clipPath: shape(0), offset: 0.14 }, { clipPath: shape(1.5), offset: 0.3 }, { clipPath: shape(175) }],
-      { duration: 950, easing: 'cubic-bezier(.62,0,.24,1)', fill: 'forwards' },
-    );
+    const aperture = [
+      { offset: 0, scale: 0, opacity: 0 },
+      { offset: .21, scale: .034, opacity: .9 },
+      { offset: .43, scale: .17, opacity: .8 },
+      { offset: 1, scale: 1, opacity: 0 },
+    ];
+    const duration = 1120;
+    const options = { duration, easing: 'cubic-bezier(.5,.04,.32,1)', fill: 'forwards' };
+    rim.style.width = `${radius * 2}px`;
+    revealAnimations = [
+      shutter.animate(aperture.map(({ offset, scale }) => ({ offset, clipPath: cutout(scale) })), options),
+      rim.animate(aperture.map(({ offset, scale, opacity }) => ({ offset, scale: String(scale), opacity })), options),
+    ];
+    releaseTimer = setTimeout(release, 180);
+    hideTimer = setTimeout(finish, duration + 30);
   }
 
   function cue(name) {
     if (name === 'overload') sfx?.overload();
     if (name === 'title') {
       panel.dataset.phase = 'title';
+      panel.setAttribute('data-titled', '');
       sfx?.slam(1);
       setTimeout(() => sfx?.slam(0.7), 100);
     }
@@ -173,7 +190,7 @@ export function startBoot(root, store, signal) {
     go(soundPref, true);
   }, events);
   window.addEventListener('keydown', event => {
-    if (event.metaKey || event.ctrlKey || event.altKey || event.key === 'Tab' || event.key === 'Shift') return;
+    if (entered || event.metaKey || event.ctrlKey || event.altKey || event.key === 'Tab' || event.key === 'Shift') return;
     if ((event.key === 'Enter' || event.key === ' ') && event.target instanceof HTMLButtonElement && panel.contains(event.target)) return;
     event.preventDefault();
     if (event.key === 'Escape') { go(soundPref, false); return; }
@@ -183,14 +200,11 @@ export function startBoot(root, store, signal) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   motion.addEventListener('change', () => { if (motion.matches) finish(); }, events);
 
-  signal.addEventListener('abort', () => {
-    clearTimeout(hideTimer);
-    finish();
-  }, { once: true });
+  signal.addEventListener('abort', finish, { once: true });
 
   const fonts = document.fonts?.load
     ? Promise.race([
-      Promise.all([document.fonts.load('700 40px ' + fontStack('display')), document.fonts.load('500 10px ' + fontStack('mono'))]),
+      Promise.all([document.fonts.load('400 40px ' + fontStack('serif')), document.fonts.load('500 10px ' + fontStack('mono'))]),
       new Promise(resolve => setTimeout(resolve, 280)),
     ]).catch(() => undefined)
     : Promise.resolve();

@@ -3,7 +3,7 @@ export const pipelineStages = ['Raw', 'Denoise', 'Edge detect', 'Defect scan'] a
 export const diveStops = [
   { name: 'Wafer', readout: '300 mm wafer · thin-film surface', position: 0.03 },
   { name: 'Die', readout: 'One die lifts out · floorplan', position: 0.17 },
-  { name: 'Bench', readout: 'Landing on the image-processing block', position: 0.36 },
+  { name: 'Bench', readout: 'Landing on the image-processing block', position: 0.40 },
 ] as const;
 
 export const cameraViews = [

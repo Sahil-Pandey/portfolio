@@ -2,6 +2,8 @@ import type { CSSProperties } from 'react';
 import { LevelTitleCard } from './LevelTitleCard';
 import { BlazeStage } from '@/components/levels/ebay/BlazeStage';
 
+const detectCopy = 'Use latency metrics to distinguish a service regression from a noisy alert.';
+
 export function EbayChapter() {
   return (
     <section className="chapter ebay" id="ebay" aria-labelledby="ebay-employer" data-scene="">
@@ -24,11 +26,11 @@ export function EbayChapter() {
             </div>
           </div>
           <div className="instrument-buttons" aria-label="Incident simulator" role="group">
-            <button type="button" aria-pressed="true" data-metric="Latency alert" data-copy="Triage rising latency and separate a real availability change from alert noise." data-code="08:42 / ALERT" data-meter="88"><span aria-hidden="true">01</span>Detect</button>
-            <button type="button" aria-pressed="false" data-metric="Scope the impact" data-copy="Correlate signals, identify the affected services, and get the right owners on the response." data-code="08:46 / INVESTIGATING" data-meter="60"><span aria-hidden="true">02</span>Triage</button>
-            <button type="button" aria-pressed="false" data-metric="Verify recovery" data-copy="Check customer-facing health and capture what changed for the next on-call shift." data-code="09:03 / STABLE" data-meter="24"><span aria-hidden="true">03</span>Recover</button>
+            <button type="button" aria-pressed="true" data-metric="Latency alert" data-copy={detectCopy} data-code="08:42 / ALERT" data-meter="88"><span aria-hidden="true">01</span>Detect</button>
+            <button type="button" aria-pressed="false" data-metric="Scope the impact" data-copy="Compare metrics across service dependencies to narrow down the source of the slowdown." data-code="08:46 / INVESTIGATING" data-meter="60"><span aria-hidden="true">02</span>Triage</button>
+            <button type="button" aria-pressed="false" data-metric="Verify recovery" data-copy="Confirm that latency returns to baseline and identify which diagnostic steps can be automated." data-code="09:03 / STABLE" data-meter="24"><span aria-hidden="true">03</span>Recover</button>
           </div>
-          <p className="instrument-copy" data-readout="" aria-live="polite">Triage rising latency and separate a real availability change from alert noise.</p>
+          <p className="instrument-copy" data-readout="" aria-live="polite">{detectCopy}</p>
           <small>Illustrative incident · no live telemetry</small>
         </div>
       </div>

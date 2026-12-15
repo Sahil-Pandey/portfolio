@@ -36,13 +36,13 @@
   justify-content: space-between;
   padding: clamp(16px, 3vw, 44px);
   pointer-events: none;
-  transition: opacity .35s;
 }
-.ib-stage[data-part="bench"] .ib-dive-hud { opacity: 0; }
+.ib-stage:not([data-part="dive"]) .ib-dive-hud { visibility: hidden; }
 .ib-dive-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px 24px; }
 .ib-dive-head h3 { margin: 0; font: 600 clamp(1.8rem, 4vw, 3.6rem)/1 var(--display); letter-spacing: -.05em; color: #f3fdff; text-shadow: 0 0 24px #6ce9f74d; }
 .ib-dive-head span { padding: 6px 10px; border: 1px solid #6ff4ff66; background: #040a0cd9; color: #a7f6ff; }
-.ib-rail { display: flex; gap: 0; margin: 0; padding: 0; list-style: none; pointer-events: auto; width: max-content; border: 1px solid #6ff4ff55; background: #040a0cd9; }
+.ib-rail { display: flex; gap: 0; margin: 0; padding: 0; list-style: none; width: max-content; border: 1px solid #6ff4ff55; background: #040a0cd9; }
+.ib-stage[data-part="dive"] .ib-rail { pointer-events: auto; }
 .ib-rail button { padding: 10px 16px; border: 0; border-right: 1px solid #6ff4ff33; background: transparent; color: #8fdfe8; text-transform: uppercase; letter-spacing: .07em; font-size: .68rem; }
 .ib-rail li:last-child button { border-right: 0; }
 .ib-rail button span { margin-right: 8px; color: #6ff4ff88; }
@@ -51,7 +51,6 @@
 
 /* Bench grid; the WebGL canvas draws into the macro and screen boxes. */
 .ib-bench {
-  --blend: 0;
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -65,10 +64,9 @@
     "fig addr addr";
   gap: 12px clamp(12px, 1.4vw, 22px);
   padding: clamp(14px, 2.2vw, 32px);
-  opacity: var(--blend);
-  pointer-events: none;
+  visibility: hidden;
 }
-.ib-stage[data-part="bench"] .ib-bench { pointer-events: auto; }
+.ib-stage[data-part="bench"] .ib-bench { visibility: visible; }
 .ib-bench > * { min-width: 0; min-height: 0; }
 .ib-bench-head { grid-area: head; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 20px; }
 .ib-bench-head h3 { margin: 0; font: 600 clamp(1.4rem, 2.6vw, 2.4rem)/1 var(--display); letter-spacing: -.04em; }
@@ -102,7 +100,7 @@
 .ib-tag { position: absolute; top: 8px; left: 8px; padding: 4px 8px; background: #040a0cd9; border: 1px solid #6ff4ff55; color: #a7f6ff; z-index: 1; }
 .ib-lens-hint { position: absolute; bottom: 8px; right: 8px; padding: 4px 8px; background: #040a0cd9; color: #8fdfe8; font-size: .58rem; }
 
-.ib-monitors { grid-area: mons; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; }
+.ib-monitors { grid-area: mons; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .ib-monitor { position: relative; display: flex; flex-direction: column; margin: 0; padding: 6px; border: 1px solid #6ff4ff44; background: transparent; box-shadow: 4px 4px 0 #000; }
 .ib-monitor figcaption { display: flex; justify-content: space-between; gap: 6px; padding: 3px 4px; margin-bottom: 5px; font-size: .58rem; color: #8fdfe8; background: #061013; }
 .ib-monitor figcaption strong { color: #f3fdff; }
@@ -163,11 +161,11 @@
 .ib-track[data-static] { height: auto; }
 .ib-track[data-static] .ib-stage { position: relative; top: 0; height: auto; min-height: 0; overflow: visible; background: transparent; }
 .ib-track[data-static] .ib-canvas, .ib-track[data-static] .ib-overlay, .ib-track[data-static] .ib-dive-hud,
-.ib-track[data-static] .ib-lens-hint, .ib-track[data-static] .ib-macro { display: none; }
+.ib-track[data-static] .ib-lens-hint, .ib-track[data-static] .ib-macro,
+.ib-track[data-static] :is(.ib-overclock, .ib-clock) { display: none; }
 .ib-track[data-static] .ib-bench {
   position: relative;
-  opacity: 1;
-  pointer-events: auto;
+  visibility: visible;
   padding: 0 var(--pad);
   grid-template-columns: minmax(120px, 16%) minmax(0, 1fr);
   grid-template-rows: auto auto auto auto auto;
@@ -175,21 +173,22 @@
 }
 .ib-track[data-static] .ib-monitors { min-height: 320px; }
 .ib-track[data-static] .ib-static { display: block; }
-.ib-track[data-static] .ib-result { position: relative; grid-area: res; top: auto; right: auto; translate: none; rotate: none; width: auto; justify-self: start; animation: none; margin-top: 8px; }
+.ib-track[data-static] .ib-result { position: relative; grid-area: res; inset: auto; translate: none; rotate: none; width: auto; justify-self: start; animation: none; margin-top: 8px; }
 .ib-track[data-static] .ib-honesty { position: static; }
 
 @media (max-width: 767px) {
   .ib-track { height: 330svh; }
   .ib-bench {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1.1fr) minmax(0, .8fr) auto auto;
+    grid-template-rows: auto minmax(0, .85fr) minmax(0, 1.15fr) auto auto;
     grid-template-areas: "head" "macro" "mons" "pipe" "addr";
     gap: 8px;
     padding: 10px;
   }
   .ib-architect { display: none; }
-  .ib-monitors { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
-  .ib-monitor:nth-child(n + 3) { display: none; }
+  .ib-monitors { gap: 6px; }
+  .ib-monitor { padding: 3px; }
+  .ib-monitor figcaption { margin-bottom: 2px; font-size: .51rem; }
   .ib-pipeline button { padding: 9px 6px; font-size: .56rem; }
   .ib-pipeline button span { display: none; }
   .ib-address { grid-template-columns: 1fr auto; font-size: .56rem; }
@@ -239,11 +238,10 @@
   position: absolute; z-index: 7; left: 50%; bottom: clamp(74px, 12vh, 110px); translate: -50% 0; margin: 0;
   display: grid; justify-items: center; gap: 5px; pointer-events: none;
   color: #dff9ffcc; font-size: .58rem; letter-spacing: .28em; text-transform: uppercase;
-  transition: opacity .35s;
 }
 .ib-cue i { width: 1px; height: 24px; background: linear-gradient(#6ff4ff00, #6ff4ff); animation: ib-cue 1.6s ease-in-out infinite; transform-origin: top; }
 @keyframes ib-cue { 0% { transform: scaleY(0); opacity: 0; } 40% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1) translateY(10px); opacity: 0; } }
-.ib-stage[data-part="bench"] .ib-cue { opacity: 0; }
+.ib-stage:not([data-part="dive"]) .ib-cue { visibility: hidden; }
 .ib-track[data-static] :is(.ib-guide, .ib-cue) { display: none; }
 @media (max-width: 767px) {
   .ib-progress li { font-size: .5rem; letter-spacing: .1em; }

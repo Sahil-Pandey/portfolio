@@ -5,7 +5,7 @@
  * - project screens tilt toward the cursor,
  * - presses send out a shockwave from the click point.
  */
-const PLATES = '.hero-action, .text-link, .level-next, .ib-overclock, .footer-links > a, .footer-links > button, .market-keys button, .header-modes button, .coin-slot';
+const PLATES = '.hero-action, .text-link, .level-next, .ib-overclock, .market-keys button, .header-modes button, .coin-slot';
 const SEGMENTS = '.instrument button, .ib-pipeline button, .ib-rail button, .chapter-nav a, .shelf-files button';
 const CARDS = '.skill-cluster';
 const LIT = PLATES + ', ' + SEGMENTS + ', ' + CARDS;

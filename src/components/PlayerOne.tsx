@@ -1,7 +1,7 @@
 /** Player One — the VIT persona. The cabinet screen in the art is a live, playable boss fight (lib/playerone). */
 export function PlayerOne() {
   return (
-    <div className="p1" data-p1="" data-state="idle">
+    <div className="p1" id="player-one" data-p1="" data-state="idle">
       <div className="p1-stage" data-p1-stage="" tabIndex={-1} aria-label="Player One arcade cabinet">
         <div className="p1-world" data-p1-world="">
           <img className="p1-art" src="/media/vit.webp" alt="Sahil as a VIT student, sitting on a glowing Player One arcade cabinet with a laptop." draggable={false} />
@@ -29,7 +29,7 @@ export function PlayerOne() {
 
         <div className="p1-controls">
           <button type="button" className="p1-start" data-p1-start="">
-            <i aria-hidden="true">▶</i><span>Press start</span><small className="mono">1 credit</small>
+            <i aria-hidden="true">▶</i><span>Play arcade game</span>
           </button>
           <button type="button" className="p1-exit mono" data-p1-exit="">Exit · Esc</button>
           <p className="p1-keys mono" aria-hidden="true">Move: mouse, touch or ←↑↓→ / WASD · Fire: hold click or Space</p>

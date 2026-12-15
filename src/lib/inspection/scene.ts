@@ -474,15 +474,16 @@ export class InspectionScene {
    * Bench render: the macro view into `macro`, and the four feeds into `monitors`.
    * `live[i]` false keeps a feed's last frame (low-tier GPUs).
    */
-  renderBench(macro: Rect, monitors: Rect[], state: { stage: number; scans: number[]; glow: number; time: number; lens: { x: number; y: number; radius: number } | null; live: boolean[] }) {
+  renderBench(macro: Rect, slot: Rect, monitors: Rect[], state: { stage: number; scans: number[]; glow: number; time: number; lens: { x: number; y: number; radius: number } | null; live: boolean[] }) {
     this.renderer.setRenderTarget(null);
     this.renderer.setScissorTest(false);
     this.renderer.setViewport(0, 0, this.width, this.height);
     this.renderer.clear();
 
     // Macro.
-    const mw = Math.max(4, Math.round(macro.w * this.pixelRatio));
-    const mh = Math.max(4, Math.round(macro.h * this.pixelRatio));
+    // Keep the render target stable while the macro view animates into its slot.
+    const mw = Math.max(4, Math.round(slot.w * this.pixelRatio));
+    const mh = Math.max(4, Math.round(slot.h * this.pixelRatio));
     if (this.macroTarget.width !== mw || this.macroTarget.height !== mh) this.macroTarget.setSize(mw, mh);
     this.camera.aspect = macro.w / Math.max(1, macro.h);
     this.camera.updateProjectionMatrix();

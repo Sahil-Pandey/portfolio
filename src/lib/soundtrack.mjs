@@ -3,7 +3,7 @@
  * on the site's shared audio context.
  *
  * Sound is on by default (persisted in the store). It starts the moment the visitor enters
- * from the intro (the theme opens on a big hit, timed with the slash reveal). Browsers only
+ * from the intro (the theme opens on a big hit as the aperture opens). Browsers only
  * allow audio after a click/tap/key, so if there has been none yet, the first one starts it;
  * <html data-audio="locked|playing|off"> lets the header show that state. It ducks out while
  * the full showreel plays with sound, pauses with the tab, and stays silent in Recruiter Mode.

@@ -14,7 +14,7 @@ import { Preface } from '../components/Preface';
 import { SiteHeader } from '../components/SiteHeader';
 
 export default function Home() {
-  const email = process.env.PORTFOLIO_PUBLIC_EMAIL?.trim();
+  const email = process.env.PORTFOLIO_PUBLIC_EMAIL?.trim() || 'spsahilpandey@gmail.com';
 
   return (
     <Experience>

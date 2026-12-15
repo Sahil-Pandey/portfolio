@@ -44,12 +44,14 @@ export function connectInspection(root: HTMLElement, store: GameStore) {
   const header = root.querySelector<HTMLElement>('.site-header');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const compactQuery = matchMedia('(max-width: 767px)');
+  const shortViewport = matchMedia('(max-height: 480px)');
   const scope = new AbortController();
   const on = { signal: scope.signal };
   const octx = overlay.getContext('2d')!;
 
   let scene: InspectionScene | null = null;
   let loading = false;
+  let sceneUnavailable = false;
   let visible = false;
   let raf = 0;
   let staticMode = false;
@@ -71,7 +73,7 @@ export function connectInspection(root: HTMLElement, store: GameStore) {
   const detected = [0, 1, 2, 3].map(() => defects.map(() => false));
   const highlight = defects.map(() => 0);
 
-  const isStatic = () => reduced.matches || store.getState().recruiter;
+  const isStatic = () => sceneUnavailable || reduced.matches || shortViewport.matches || store.getState().recruiter;
 
   function headerHeight() { return header?.offsetHeight ?? 0; }
   function progress() {
@@ -235,10 +237,10 @@ export function connectInspection(root: HTMLElement, store: GameStore) {
     }
 
     // ---------- bench ----------
-    stage.dataset.part = 'bench';
     const b = (p - DIVE_END) / (1 - DIVE_END);
     const blend = Math.min(1, b / BLEND);
-    bench.style.setProperty('--blend', blend.toFixed(3));
+    const benchReady = blend === 1;
+    stage.dataset.part = benchReady ? 'bench' : 'landing';
     const stageIndex = Math.min(3, Math.floor(Math.max(0, b - BLEND * 0.5) / ((1 - BLEND * 0.5) / 4)));
     setStage(stageIndex, time);
     scene.setBench(time, heat);
@@ -250,7 +252,7 @@ export function connectInspection(root: HTMLElement, store: GameStore) {
       x: Math.round(full.x + (slot.x - full.x) * e), y: Math.round(full.y + (slot.y - full.y) * e),
       w: Math.round(full.w + (slot.w - full.w) * e), h: Math.round(full.h + (slot.h - full.h) * e),
     };
-    const monitors = screens.map(screen => (blend > 0.6 ? rectOf(screen) : { x: 0, y: 0, w: 0, h: 0 }));
+    const monitors = benchReady ? screens.map(rectOf) : [];
 
     // Scan lines run during the defect stage; overclock speeds them up.
     const speed = (1 + heat * 1.8) / SCAN_SECONDS;
@@ -261,8 +263,8 @@ export function connectInspection(root: HTMLElement, store: GameStore) {
       ? { x: lens.x / macro.w, y: 1 - lens.y / macro.h, radius: 0.11 }
       : null;
     const live = lowTier ? [true, true, !primed, !primed] : [true, true, true, true];
-    scene.renderBench(macro, monitors, { stage: currentStage, scans, glow: heat, time, lens: lensVector, live });
-    primed = true;
+    scene.renderBench(macro, slot, monitors, { stage: currentStage, scans, glow: heat, time, lens: lensVector, live });
+    primed = benchReady;
 
     // Lens over a defect highlights it everywhere.
     if (lens && blend >= 1) {
@@ -278,7 +280,7 @@ export function connectInspection(root: HTMLElement, store: GameStore) {
     }
     for (let j = 0; j < highlight.length; j++) highlight[j] = Math.max(0, highlight[j] - dt * 1.5);
 
-    if (blend > 0.6) {
+    if (benchReady) {
       monitors.forEach((rect, i) => {
         if (!rect.w) return;
         let found = 0;
@@ -347,6 +349,7 @@ export function connectInspection(root: HTMLElement, store: GameStore) {
   function applyMode() {
     staticMode = isStatic();
     track.toggleAttribute('data-static', staticMode);
+    stageButtons.forEach(button => { button.disabled = staticMode; });
     if (staticMode) {
       cancelAnimationFrame(raf);
       raf = 0;
@@ -360,9 +363,15 @@ export function connectInspection(root: HTMLElement, store: GameStore) {
       addressLog.textContent = 'Rebuilt with GCC x86-64 · tests green';
       monitorStates.forEach(state => { state.textContent = 'Confirmed'; });
       stageButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === 3)));
+      currentStage = -1;
       return;
     }
-    if (!passed) result.hidden = true;
+    if (!passed) {
+      result.hidden = true;
+      addressBar.style.removeProperty('--bits');
+      address.textContent = '0xFFFFFFFF';
+      addressLog.textContent = '32-bit build';
+    }
     if (!scene) {
       if (loading || !near) return;
       // three.js loads only when the visitor is about 1.5 screens away from the Intel level.
@@ -371,10 +380,13 @@ export function connectInspection(root: HTMLElement, store: GameStore) {
         loading = false;
         if (staticMode || scope.signal.aborted || scene) return;
         try { scene = new Scene(canvas, compact); }
-        catch { scene = null; track.setAttribute('data-static', ''); return; }
+        catch { sceneUnavailable = true; applyMode(); return; }
         layout();
         start();
-      }).catch(() => { loading = false; });
+      }).catch(() => {
+        loading = false;
+        if (!scope.signal.aborted) { sceneUnavailable = true; applyMode(); }
+      });
       return;
     }
     layout();
@@ -397,6 +409,7 @@ export function connectInspection(root: HTMLElement, store: GameStore) {
   resize.observe(stage);
   const unsubscribe = store.subscribe((state, previous) => { if (state.recruiter !== previous.recruiter) applyMode(); });
   reduced.addEventListener('change', applyMode, on);
+  shortViewport.addEventListener('change', applyMode, on);
   compactQuery.addEventListener('change', layout, on);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); }, on);
   applyMode();

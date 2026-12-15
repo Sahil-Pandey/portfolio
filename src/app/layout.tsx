@@ -16,12 +16,21 @@ import './projects.css';
 import './playerone.css';
 import './buttons.css'; // shared control styles override section styles
 import './ignition.css';
+import './contact-finale.css';
 import './premium.css'; // last: palette + typographic finish
 // All styles load from the layout as one stylesheet: Next's dev server can drop page-level CSS links.
 
 // Fonts ship with the repo (latin subsets, OFL): no network at build or run time, preloaded, no layout shift.
 const display = localFont({ src: './fonts/space-grotesk-latin.woff2', weight: '300 700', variable: '--font-display', display: 'swap', adjustFontFallback: 'Arial' });
-const serif = localFont({ src: './fonts/instrument-serif-italic-latin.woff2', weight: '400', style: 'italic', variable: '--font-serif', display: 'swap', adjustFontFallback: 'Times New Roman' });
+const serif = localFont({
+  src: [
+    { path: './fonts/instrument-serif-regular-latin.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/instrument-serif-italic-latin.woff2', weight: '400', style: 'italic' },
+  ],
+  variable: '--font-serif',
+  display: 'swap',
+  adjustFontFallback: 'Times New Roman',
+});
 const mono = localFont({
   src: [
     { path: './fonts/ibm-plex-mono-400-latin.woff2', weight: '400' },
@@ -33,7 +42,7 @@ const mono = localFont({
   adjustFontFallback: false,
 });
 
-const description = 'Sahil Pandey — software engineer. Platform & reliability at eBay, financial systems at CME Group, silicon validation at Intel. An interactive, cinematic portfolio.';
+const description = 'Sahil Pandey — software engineer. Distributed systems tooling at eBay, financial systems at CME Group, and silicon validation at Intel. An interactive, cinematic portfolio.';
 
 // Google Analytics 4: set NEXT_PUBLIC_GA_ID (e.g. G-ABC123XYZ) in Vercel to turn it on.
 const gaId = /^G-[A-Z0-9]+$/.test(process.env.NEXT_PUBLIC_GA_ID?.trim() ?? '') ? process.env.NEXT_PUBLIC_GA_ID!.trim() : null;
