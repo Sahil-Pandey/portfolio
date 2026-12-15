@@ -1,4 +1,4 @@
-import { EmailAction } from './EmailAction';
+import { ContactFinale } from './ContactFinale';
 
 export function Contact({ email }: { email?: string }) {
   return (
@@ -6,14 +6,19 @@ export function Contact({ email }: { email?: string }) {
       <div className="footer-main">
         <p className="label">Contact / Sahil Pandey</p>
         <h2>Let’s work<br /><em>together.</em></h2>
-        <div className="footer-links">
-          {email && <EmailAction address={email} />}
-          <a href="/Sahil-Pandey-Resume.pdf" download>Download résumé ↧</a>
-          <a href="https://www.linkedin.com/in/spsahilpandey/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-          <a href="https://github.com/Sahil-Pandey" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-        </div>
+        {email && (
+          <a className="footer-email" href={'mailto:' + email}>
+            <span>{email}</span><span aria-hidden="true">↗</span>
+          </a>
+        )}
+        <nav className="footer-links" aria-label="Résumé and profiles">
+          <a href="/Sahil-Pandey-Resume.pdf" download>Download résumé <span aria-hidden="true">↓</span></a>
+          <a href="https://www.linkedin.com/in/spsahilpandey/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/Sahil-Pandey" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        </nav>
       </div>
-      <a className="text-link" href="#opening">Back to opening ↑</a>
+      <ContactFinale />
+      <a className="footer-back" href="#opening">Back to opening <span aria-hidden="true">↑</span></a>
     </footer>
   );
 }

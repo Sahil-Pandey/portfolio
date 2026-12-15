@@ -5,10 +5,10 @@ export function BlazeStage() {
   return (
     <div className="bz-track" data-blaze="">
       <div className="bz-caption">
-        <p className="label">{'Platform & Reliability Engineer · Feb 2026–present'}</p>
+        <p className="label">Software Engineer · Feb 2026–present</p>
         <h2 id="ebay-title">Keep the <em>lights on.</em></h2>
         <p className="lede">
-          When eBay is under pressure, my job is to help keep it available around the clock. I triage alerts, respond to incidents and attacks, and work with engineering teams to restore service across a platform powered by 1,000+ microservices. I also build Go and Python tools to make the next incident easier to diagnose.
+          At eBay, I build Go and Python tools that help engineers debug distributed systems. I improve dashboards and automate diagnostic workflows so teams can trace failures and reduce manual investigation across 1,000+ microservices.
         </p>
         <ul className="tags">
           <li>Go</li>

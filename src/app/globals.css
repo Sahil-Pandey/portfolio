@@ -187,10 +187,55 @@ h2 em { font: italic 400 1.15em/.71 var(--serif); letter-spacing: -.035em; color
 .file-copy p { margin: 13px 0; color: #d9d3db; }
 .file-copy .text-link { margin-top: 15px; }
 footer { border-top: 1px solid var(--line); padding: clamp(54px,9vw,150px) var(--pad) 36px; background: radial-gradient(ellipse at 85% 110%,#2a241d,transparent 55%); }
-.footer-main { margin: 0 0 55px; }
-.footer-links { display: flex; gap: 18px; margin-top: 27px; }
-.footer-links a { border: 1px solid var(--line); padding: 9px 13px; }
-.footer-links a:hover { background: var(--accent); color: #161412; }
+.footer-main { margin-bottom: clamp(28px, 5vw, 55px); }
+.footer-email, .footer-links a, .footer-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 44px;
+  transition: background-color .2s, border-color .2s, color .2s, box-shadow .2s;
+}
+.footer-email {
+  max-width: 100%;
+  margin-top: 26px;
+  padding: .45rem .5rem .45rem clamp(.75rem, 3vw, 1.35rem);
+  border: 1px solid #f5ddb3;
+  border-radius: 30px;
+  background: linear-gradient(115deg, #f8e9cf, #e6bd7e);
+  box-shadow: 0 8px 28px #f0c67419;
+  color: #21180e;
+  font-size: clamp(.9rem, 2.4vw, 1.05rem);
+  font-weight: 600;
+}
+.footer-email > span:first-child { overflow-wrap: anywhere; }
+.footer-email > span:last-child {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #261b11;
+  color: #f9e5c4;
+}
+.footer-email:is(:hover, :focus-visible) { box-shadow: 0 8px 32px #f0c67440; }
+.footer-links { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 18px; }
+.footer-links a {
+  justify-content: space-between;
+  padding: .5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  background-color: #f8e9cf08;
+  color: var(--paper);
+  font-size: .875rem;
+}
+.footer-links a span { color: var(--accent); }
+.footer-links a:is(:hover, :focus-visible) { border-color: #f0c67480; background-color: #f8e9cf14; }
+.footer-back { color: var(--muted); font-size: .85rem; }
+.footer-back:is(:hover, :focus-visible) { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .footer-email, .footer-links a, .footer-back { transition: none; }
+}
 .frame { width: min(100% - var(--pad) * 2, 1400px); margin-inline: auto; }
 .archive-frame { padding-block: 40px 75px; }
 .archive-frame h1 { margin-block: 45px 35px; }
@@ -449,22 +494,6 @@ footer { border-top: 1px solid var(--line); padding: clamp(54px,9vw,150px) var(-
   --intel: url("/media/intel.webp");
   --sprite-architect: url("/media/sprite-architect.webp");
 }
-
-.footer-links button {
-  border: 1px solid var(--line);
-  background: transparent;
-  color: inherit;
-  padding: .55em .85em;
-  cursor: pointer;
-}
-.contact-status:not(:empty) {
-  align-self: center;
-  padding: .4em .65em;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  font-size: .75rem;
-}
-.contact-status:empty { margin: 0; }
 
 /* Nothing may widen the page: a few decorative layers (reel plates, figure sprites, scope masks)
    used to push it ~80px wider than the viewport. `clip` (not `hidden`) keeps sticky pinning working. */

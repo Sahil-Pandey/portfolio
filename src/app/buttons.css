@@ -7,7 +7,7 @@
  */
 
 .experience :is(
-  .hero-action, .text-link, .level-next, .ib-overclock, .footer-links > a, .footer-links > button,
+  .hero-action, .text-link, .level-next, .ib-overclock,
   .market-keys button, .header-modes button
 ) {
   --ink: var(--btn-ink, var(--accent, #f0c674));
@@ -35,7 +35,7 @@
 
 /* Sheen sweep */
 .experience :is(
-  .hero-action, .text-link, .level-next, .ib-overclock, .footer-links > a, .footer-links > button,
+  .hero-action, .text-link, .level-next, .ib-overclock,
   .market-keys button, .header-modes button
 )::before {
   content: '';
@@ -49,7 +49,7 @@
 }
 /* HUD corner ticks */
 .experience :is(
-  .hero-action, .text-link, .level-next, .ib-overclock, .footer-links > a, .footer-links > button,
+  .hero-action, .text-link, .level-next, .ib-overclock,
   .market-keys button, .header-modes button
 )::after {
   content: '';
@@ -71,7 +71,7 @@
 }
 
 .experience :is(
-  .hero-action, .text-link, .level-next, .ib-overclock, .footer-links > a, .footer-links > button,
+  .hero-action, .text-link, .level-next, .ib-overclock,
   .market-keys button, .header-modes button
 ):is(:hover, :focus-visible) {
   --lift: -2px;
@@ -82,26 +82,26 @@
   box-shadow: 0 0 0 1px #000, 6px 6px 0 #000, 0 0 26px -6px var(--ink), inset 0 1px 0 #ffffff26;
 }
 .experience :is(
-  .hero-action, .text-link, .level-next, .ib-overclock, .footer-links > a, .footer-links > button,
+  .hero-action, .text-link, .level-next, .ib-overclock,
   .market-keys button, .header-modes button
 ):is(:hover, :focus-visible)::before { translate: 130% 0; }
 .experience :is(
-  .hero-action, .text-link, .level-next, .ib-overclock, .footer-links > a, .footer-links > button,
+  .hero-action, .text-link, .level-next, .ib-overclock,
   .market-keys button, .header-modes button
 ):is(:hover, :focus-visible)::after { opacity: 1; inset: 2px; --t: 10px; }
 .experience :is(
-  .hero-action, .text-link, .level-next, .ib-overclock, .footer-links > a, .footer-links > button,
+  .hero-action, .text-link, .level-next, .ib-overclock,
   .market-keys button, .header-modes button
 ):active {
   --lift: 2px;
   box-shadow: 0 0 0 1px #000, 0 0 0 #000, 0 0 30px -4px var(--ink), inset 0 2px 6px #0008;
   transition-duration: .08s;
 }
-.experience :is(.hero-action, .text-link, .level-next, .footer-links > a) > span {
+.experience :is(.hero-action, .text-link, .level-next) > span {
   transition: transform .3s cubic-bezier(.2, .9, .3, 1);
 }
-.experience :is(.hero-action, .text-link, .level-next, .footer-links > a):hover > span { transform: translate(3px, -3px); }
-.experience :is(.hero-action, .text-link, .level-next, .ib-overclock, .footer-links > a, .footer-links > button, .market-keys button, .header-modes button):focus-visible {
+.experience :is(.hero-action, .text-link, .level-next):hover > span { transform: translate(3px, -3px); }
+.experience :is(.hero-action, .text-link, .level-next, .ib-overclock, .market-keys button, .header-modes button):focus-visible {
   outline: 2px dashed var(--ink);
   outline-offset: 4px;
 }
@@ -124,17 +124,6 @@
 .experience .header-modes button { --btn-ink: var(--lime); padding: 6px 9px; gap: 0; font-size: .58rem; box-shadow: 0 0 0 1px #000, 3px 3px 0 #000; }
 .experience .header-modes button:is(:hover, :focus-visible) { letter-spacing: .05em; box-shadow: 0 0 0 1px #000, 4px 4px 0 #000, 0 0 18px -6px var(--ink); }
 .experience .market-keys button { padding: .5rem .7rem; gap: .4rem; }
-.experience .footer-links { flex-wrap: wrap; gap: 14px; }
-.experience .footer-links > a, .experience .footer-links > button { --btn-ink: var(--lime); font: 500 .74rem/1 var(--mono); text-transform: uppercase; letter-spacing: .07em; }
-.experience .footer-links > a[download] {
-  --btn-ink: #0c0c0b;
-  color: #0c0c0b;
-  background:
-    radial-gradient(140px circle at var(--mx, 50%) var(--my, 50%), #ffffff66, transparent 70%),
-    linear-gradient(180deg, #f6dfb0, var(--lime));
-  border-color: var(--lime);
-}
-.experience .footer-links > a[download]:hover { color: #0c0c0b; box-shadow: 0 0 0 1px #000, 6px 6px 0 #000, 0 0 30px -4px var(--lime); }
 .experience .text-link { padding: .55rem .8rem; gap: .5rem; }
 
 /* ---------- Segments: tabs and toggles ---------- */
@@ -192,8 +181,8 @@
 @keyframes btn-ripple { to { transform: scale(16); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .experience :is(.hero-action, .text-link, .level-next, .ib-overclock, .footer-links > a, .footer-links > button, .market-keys button, .header-modes button),
-  .experience :is(.hero-action, .text-link, .level-next, .ib-overclock, .footer-links > a, .footer-links > button, .market-keys button, .header-modes button)::before {
+  .experience :is(.hero-action, .text-link, .level-next, .ib-overclock, .market-keys button, .header-modes button),
+  .experience :is(.hero-action, .text-link, .level-next, .ib-overclock, .market-keys button, .header-modes button)::before {
     transition: none;
     translate: none;
   }

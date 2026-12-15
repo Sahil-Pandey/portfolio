@@ -43,7 +43,7 @@ export function Hero() {
           <h1 id="opening-title" aria-label="Sahil Pandey."><GlyphWord word="Sahil" /><GlyphWord word="Pandey." /></h1>
           <p className="hero-line">I build and operate systems that have to stay up.</p>
           <div className="employer-strip" aria-label="Current and previous employers">
-            <a href="#ebay"><small>Currently</small><strong>eBay</strong><span>Platform &amp; Reliability</span></a>
+            <a href="#ebay"><small>Currently</small><strong>eBay</strong><span>Software Engineer</span></a>
             <div>
               <small>Previously</small>
               <span><a href="#cme"><strong>CME Group</strong></a><span aria-hidden="true"> · </span><a href="#intel"><strong>Intel</strong></a></span>

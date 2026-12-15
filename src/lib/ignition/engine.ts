@@ -238,7 +238,6 @@ export class IgnitionEngine {
   private smoke: Particle[] = [];
   private rings: { x: number; y: number; t0: number; big: boolean }[] = [];
   private heat = 0;
-  private exitAt = -1;
   private sprites: Record<string, HTMLCanvasElement> = {};
   private faces: { img: HTMLCanvasElement; rim: [number, number][] }[][] = [];
   private grain!: CanvasPattern | null;
@@ -302,8 +301,6 @@ export class IgnitionEngine {
   skipTo(time: number) {
     this.t = Math.max(this.t, time);
   }
-
-  exit() { this.exitAt = this.t; }
 
   get time() { return this.t; }
 
@@ -938,16 +935,6 @@ export class IgnitionEngine {
       g.fillStyle = '#000';
       g.fillRect(0, 0, w, bar);
       g.fillRect(0, h - bar, w, bar);
-    }
-    // exit: a white-hot slash flash
-    if (this.exitAt >= 0) {
-      const k = clamp((t - this.exitAt) / 0.5);
-      g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = (1 - k) * 0.6;
-      g.fillStyle = '#ffd9a8';
-      g.fillRect(0, 0, w, h);
-      g.globalAlpha = 1;
-      g.globalCompositeOperation = 'source-over';
     }
   }
 

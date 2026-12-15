@@ -35,15 +35,21 @@ export function Arcade() {
           <p className="label">B.Tech / Computer Science</p>
           <h2 id="projects-title">Before<br /><em>production.</em></h2>
         </div>
-        <div className="coin-slot-wrap">
-          <button type="button" className="coin-slot" data-coin-slot="">
-            <span className="coin-slot-slit" aria-hidden="true" />
-            <span className="coin-slot-label mono">Insert coin</span>
+        <div className="arcade-play">
+          <p id="arcade-play-hint">This cabinet is playable. Dodge bugs and beat the final boss.</p>
+          <button type="button" className="p1-start" data-p1-launch="" aria-describedby="arcade-play-hint" aria-controls="player-one">
+            <i aria-hidden="true">▶</i><span>Play arcade game</span>
           </button>
-          <span className="coin-count mono" data-coin-count="" aria-live="polite">0 credits</span>
         </div>
       </div>
       <PlayerOne />
+      <div className="coin-slot-wrap arcade-credits">
+        <button type="button" className="coin-slot" data-coin-slot="">
+          <span className="coin-slot-slit" aria-hidden="true" />
+          <span className="coin-slot-label mono">Insert coin</span>
+        </button>
+        <span className="coin-count mono" data-coin-count="" aria-live="polite">0 credits</span>
+      </div>
       <div className="shelf reveal">
         <div className="shelf-files" role="group" aria-label="Choose a project">
           {projects.map((project, index) => (
